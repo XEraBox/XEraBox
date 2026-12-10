@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:XemuManager.Desktop.Views.Controls"
+             xmlns:vm="clr-namespace:XemuManager.Desktop.ViewModels"
+             x:Class="XemuManager.Desktop.Views.SetupPage"
+             x:DataType="vm:SetupViewModel"
+             BackgroundColor="{DynamicResource XBackground}">
+
+    <Grid ColumnDefinitions="232,*">
+
+        <controls:Sidebar Grid.Column="0" Active="Setup" />
+
+        <ScrollView Grid.Column="1">
+            <VerticalStackLayout Padding="32,24" Spacing="16">
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="System files" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource XText}" />
+                    <Label Text="{Binding Summary}" Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+
+                <!-- یک کارت می‌نویسیم، برای هر سه فایل تکرار می‌شه -->
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" Spacing="16">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SystemFileItem">
+                            <Border Style="{StaticResource Panel}">
+                                <VerticalStackLayout Spacing="12">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Text="{Binding Title}" Style="{StaticResource Heading}" />
+
+                                        <!-- زرد یعنی لازمه؛ وقتی IsReady بشه سبز می‌شه -->
+                                        <Border Grid.Column="1">
+                                            <Border.Style>
+                                                <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                                                    <Setter Property="BackgroundColor" Value="{DynamicResource XWarningSoft}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger TargetType="Border" Binding="{Binding IsReady}" Value="True">
+                                                            <Setter Property="BackgroundColor" Value="{DynamicResource XAccentSoft}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <Label Text="{Binding StatusText}">
+                                                <Label.Style>
+                                                    <Style TargetType="Label" BasedOn="{StaticResource BadgeText}">
+                                                        <Setter Property="TextColor" Value="{DynamicResource XWarning}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding IsReady}" Value="True">
+                                                                <Setter Property="TextColor" Value="{DynamicResource XAccentText}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Label.Style>
+                                            </Label>
+                                        </Border>
+                                    </Grid>
+                                    <Label Text="{Binding Hint}" Style="{StaticResource Muted}" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <Label Text="{Binding PathText}" Style="{StaticResource Body}" LineBreakMode="MiddleTruncation" />
+                                        <Button Grid.Column="1"
+                                                Text="Choose file"
+                                                Style="{StaticResource SecondaryButton}"
+                                                CommandParameter="{Binding .}"
+                                                Command="{Binding ChooseCommand, Source={RelativeSource AncestorType={x:Type vm:SetupViewModel}}, x:DataType=vm:SetupViewModel}" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Border Style="{StaticResource Panel}"
+                        BackgroundColor="{DynamicResource XNotice}"
+                        Stroke="{DynamicResource XNoticeLine}">
+                    <Label Text="Xemu Manager doesn't include or download these files. Use files dumped from your own console. The EEPROM is created by xemu automatically."
+                           Style="{StaticResource Body}" />
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

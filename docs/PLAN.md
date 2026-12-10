@@ -1,5 +1,23 @@
 # Xemu Manager — Plan
 
+## Status — 2026-12-10
+
+The UI is now **.NET MAUI** (Windows for now), not Avalonia; the milestones below were written for Avalonia. MAUI has no official Linux support, so the Linux principle is an open decision.
+
+Working:
+- Library: game folders and single files, SQLite cache (Entity Framework), live updates when files or drives change, missing games marked
+- Emulator: download and update xemu with progress
+- System files: choose MCPX, BIOS and hard disk
+- Game page: per-game settings written to a separate TOML (`-config_path`), play time, favorite mark
+- Play: launches xemu with the chosen files
+
+Next:
+- Test booting a real game with real system files
+- In-app control bar (see M4)
+- Wire the library filters and sorting; the Language and update-check settings
+- Unit tests for Core (the test project is empty)
+- Update the README, add a LICENSE
+
 ## Principles
 
 - **Core has no UI dependency.** Everything that talks to the file system, xemu, the network or disc images lives in `XemuManager.Core` and is unit-tested. The Avalonia project only contains Views and ViewModels.
@@ -42,6 +60,11 @@
   - `DEVICE_TRAY_MOVED` event (with `timestamp`) marks a disc change; QMP disconnect marks exit
   - `xemu.toml` is no use here: xemu only saves it on exit, and `-dvd_path` is never written to it
   - Not verified yet: test by hand with `telnet` that the event fires on a disc swap
+
+#### In-app control bar (planned, after launching works)
+- A "Now playing" bar in the manager: game name, running time, Pause / Resume, Restart, Stop
+- Sent to xemu over QMP (`stop`, `cont`, `system_reset`, `quit`); `XemuLauncher` already takes a `qmpPort`
+- xemu keeps its own window. Embedding the picture inside the manager was considered and left out: it needs Windows-only window reparenting, with input and fullscreen problems
 
 ### M5 — Install and update xemu
 - Query GitHub releases of `xemu-project/xemu`

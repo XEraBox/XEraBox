@@ -15,7 +15,8 @@ public class Downloader(IGitHubReleaseManager gitHubReleaseManager, IFileDownloa
         string repo,
         Func<GitHubAsset, bool> assetFilter,
         string destinationDirectory,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        IProgress<DownloadProgress>? progress = null)
     {
         var release = await _gitHubReleaseManager.GetLatestReleaseAsync(owner, repo, assetFilter, cancellationToken)
                       ?? throw new DownloadException(DownloadError.NotFound);
@@ -26,7 +27,7 @@ public class Downloader(IGitHubReleaseManager gitHubReleaseManager, IFileDownloa
         Directory.CreateDirectory(destinationDirectory);
         var path = Path.Combine(destinationDirectory, Path.GetFileName(asset.Name));
 
-        await _fileDownloader.DownloadFileAsync(asset.BrowserDownloadUrl, path, cancellationToken);
+        await _fileDownloader.DownloadFileAsync(asset.BrowserDownloadUrl, path, cancellationToken, progress);
         await PackageInstaller.InstallAsync(path, destinationDirectory, cancellationToken);
 
         return destinationDirectory;

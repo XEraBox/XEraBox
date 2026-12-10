@@ -7,6 +7,7 @@ public partial class App : Application
 	public App()
 	{
 		InitializeComponent();
+		Theme.Apply(this, Theme.Saved);
 	}
 
 	protected override Window CreateWindow(IActivationState? activationState)

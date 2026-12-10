@@ -4,7 +4,11 @@ using Microsoft.Extensions.Logging;
 using XemuManager.Core.DownloadManager.Downloader;
 using XemuManager.Core.DownloadManager.FileDownloader;
 using XemuManager.Core.DownloadManager.ReleaseManager;
+using XemuManager.Core.LibraryManager;
+using XemuManager.Core.Platform;
 using XemuManager.Core.Xemu;
+using XemuManager.Desktop.ViewModels;
+using XemuManager.Desktop.Views;
 
 namespace XemuManager.Desktop;
 
@@ -58,6 +62,42 @@ public static class MauiProgram
 		services.AddTransient<IDownloader, Downloader>();
 		services.AddTransient<XemuInstaller>();
 		services.AddTransient<XemuLauncher>();
+		services.AddTransient<XemuConfig>();
+		// یکی برای کل برنامه، چون باید بدونه الان بازی‌ای در حال اجراست یا نه
+		services.AddSingleton<GameRunner>();
+		services.AddTransient<GameProfileStore>();
+		services.AddTransient<GamePlayer>();
+		services.AddTransient<GameDetailViewModel>();
+		services.AddTransient<GameDetailPage>();
 		services.AddTransient<MainPage>();
+
+		// یک دیتابیس برای کل برنامه
+		services.AddSingleton<LibraryDatabase>();
+		services.AddTransient<GameLibrary>();
+		services.AddSingleton<LibraryWatcher>();
+		AddPlatformServices(services);
+
+		// هر صفحه و ViewModel خودش
+		services.AddTransient<LibraryViewModel>();
+		services.AddTransient<LibraryPage>();
+		services.AddTransient<EmulatorViewModel>();
+		services.AddTransient<EmulatorPage>();
+		services.AddTransient<SetupViewModel>();
+		services.AddTransient<SetupPage>();
+		services.AddTransient<SettingsViewModel>();
+		services.AddTransient<SettingsPage>();
+	}
+
+	/// <summary>
+	/// تنها جایی که به سیستم‌عامل بستگی داره.
+	/// برای مک: همین سه تا interface رو توی Platforms/MacCatalyst پیاده کن و اینجا اضافه کن.
+	/// </summary>
+	private static void AddPlatformServices(IServiceCollection services)
+	{
+#if WINDOWS
+		services.AddSingleton<IDriveNotifier, WinUI.WindowsDriveNotifier>();
+		services.AddSingleton<IFolderPicker, WinUI.WindowsFolderPicker>();
+		services.AddSingleton<IFolderOpener, WinUI.WindowsFolderOpener>();
+#endif
 	}
 }

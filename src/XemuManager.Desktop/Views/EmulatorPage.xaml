@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:XemuManager.Desktop.Views.Controls"
+             xmlns:vm="clr-namespace:XemuManager.Desktop.ViewModels"
+             x:Class="XemuManager.Desktop.Views.EmulatorPage"
+             x:DataType="vm:EmulatorViewModel"
+             BackgroundColor="{DynamicResource XBackground}">
+
+    <Grid ColumnDefinitions="232,*">
+
+        <controls:Sidebar Grid.Column="0" Active="Emulator" />
+
+        <ScrollView Grid.Column="1">
+            <VerticalStackLayout Padding="32,24" Spacing="20">
+
+                <!-- ۱. عنوان -->
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Emulator" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource XText}" />
+                    <Label Text="Download and update xemu from its official GitHub releases."
+                           Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+
+                <!-- ۲. وضعیت و دکمه نصب -->
+                <Border Style="{StaticResource Panel}">
+                    <VerticalStackLayout Spacing="16">
+
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding VersionText}" Style="{StaticResource Heading}" FontSize="18" />
+                                <Label Text="{Binding LatestText}" Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Button IsVisible="{Binding IsInstalled}"
+                                    Grid.Column="1"
+                                    Text="Open folder"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Command="{Binding OpenFolderCommand}" />
+                            <Button Text="{Binding InstallText}"
+                                    Grid.Column="2"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding InstallCommand}" />
+                        </Grid>
+
+                        <!-- فقط موقع دانلود دیده می‌شه -->
+                        <Grid IsVisible="{Binding IsDownloading}" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <VerticalStackLayout Spacing="6" VerticalOptions="Center">
+                                <ProgressBar Progress="{Binding Progress}" ProgressColor="{DynamicResource XAccent}" />
+                                <Label Text="{Binding ProgressText}" Style="{StaticResource Muted}" FontSize="12" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1"
+                                    Text="Cancel"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Command="{Binding CancelInstallCommand}" />
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ۳. محل نصب -->
+                <Border Style="{StaticResource Panel}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Install location" Style="{StaticResource Heading}" />
+                        <Label Text="{Binding InstallDirectory}" Style="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

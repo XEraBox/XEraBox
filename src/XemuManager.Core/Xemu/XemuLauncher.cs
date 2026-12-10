@@ -12,8 +12,10 @@ public class XemuLauncher(IOptions<XemuOptions> options)
     /// Starts xemu with the game in the DVD drive.
     /// </summary>
     /// <param name="qmpPort">If set, xemu listens for QMP on 127.0.0.1 at this port.</param>
+    /// <param name="configPath">The config file to use instead of xemu's own.</param>
     /// <returns>The running xemu process.</returns>
-    public Process Launch(GameMetaData game, bool fullScreen = false, int? qmpPort = null)
+    public Process Launch(GameMetaData game, bool fullScreen = false, int? qmpPort = null,
+        string? configPath = null, IEnumerable<string>? extraArguments = null)
     {
         var xemuPath = ExecutablePath();
         if (!File.Exists(xemuPath))
@@ -27,6 +29,11 @@ public class XemuLauncher(IOptions<XemuOptions> options)
             WorkingDirectory = _options.InstallDirectory,
             UseShellExecute = false,
         };
+        if (configPath is not null)
+        {
+            startInfo.ArgumentList.Add("-config_path");
+            startInfo.ArgumentList.Add(configPath);
+        }
         startInfo.ArgumentList.Add("-dvd_path");
         startInfo.ArgumentList.Add(game.FilePath);
         if (fullScreen)
@@ -37,6 +44,9 @@ public class XemuLauncher(IOptions<XemuOptions> options)
             startInfo.ArgumentList.Add("-qmp");
             startInfo.ArgumentList.Add($"tcp:127.0.0.1:{port},server=on,wait=off");
         }
+
+        foreach (var argument in extraArguments ?? [])
+            startInfo.ArgumentList.Add(argument);
 
         return Process.Start(startInfo)
                ?? throw new InvalidOperationException("xemu could not be started.");

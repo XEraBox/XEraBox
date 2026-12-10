@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:XemuManager.Desktop.Views.Controls"
+             xmlns:vm="clr-namespace:XemuManager.Desktop.ViewModels"
+             x:Class="XemuManager.Desktop.Views.LibraryPage"
+             x:DataType="vm:LibraryViewModel"
+             BackgroundColor="{DynamicResource XBackground}">
+
+    <Grid ColumnDefinitions="232,*">
+
+        <!-- منو -->
+        <controls:Sidebar Grid.Column="0" />
+
+        <!-- بخش اصلی -->
+        <Grid Grid.Column="1"
+              RowDefinitions="Auto,Auto,*,Auto"
+              RowSpacing="20"
+              Padding="32,24">
+
+            <!-- ۱. هدر -->
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="*,340,Auto,Auto"
+                  ColumnSpacing="16">
+
+                <!-- عنوان و تعداد -->
+                <HorizontalStackLayout Grid.Column="0" Spacing="10" VerticalOptions="Center">
+                    <Label Text="Library"
+                           FontSize="24" FontAttributes="Bold"
+                           TextColor="{DynamicResource XText}" />
+                    <Label Text="{Binding CountText}" Style="{StaticResource Muted}" />
+                </HorizontalStackLayout>
+
+                <!-- جستجو -->
+                <Border Grid.Column="1"
+                        Style="{StaticResource Panel}"
+                        HeightRequest="40"
+                        Padding="12,0">
+                    <Entry Text="{Binding SearchText}"
+                           Placeholder="Search title, file name, or title ID"
+                           PlaceholderColor="{DynamicResource XTextMuted}"
+                           TextColor="{DynamicResource XText}"
+                           BackgroundColor="Transparent"
+                           VerticalOptions="Center" />
+                </Border>
+
+                <!-- اسکن دوباره -->
+                <Button Grid.Column="2"
+                        Style="{StaticResource SecondaryButton}"
+                        Text="↻"
+                        Command="{Binding ScanCommand}"
+                        FontSize="18"
+                        WidthRequest="40"
+                        Padding="0" />
+
+                <!-- افزودن بازی -->
+                <Button Grid.Column="3"
+                        Style="{StaticResource PrimaryButton}"
+                        Text="+ Add games"
+                        Command="{Binding AddGamesCommand}" />
+
+            </Grid>
+
+            <!-- ۲. فیلترها -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+
+                <HorizontalStackLayout Spacing="8">
+                    <Button Text="{Binding AllText}" Style="{StaticResource ChipActive}" />
+                    <Button Text="Favorites" Style="{StaticResource Chip}" />
+                    <Button Text="Recently played" Style="{StaticResource Chip}" />
+                    <Button Text="Needs attention" Style="{StaticResource Chip}" TextColor="{DynamicResource XWarning}" />
+                </HorizontalStackLayout>
+
+                <Label Grid.Column="1" Text="Sort by" Style="{StaticResource Muted}" />
+
+                <Picker Grid.Column="2" WidthRequest="170" TextColor="{DynamicResource XText}" SelectedIndex="0">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>Title A to Z</x:String>
+                            <x:String>Recently played</x:String>
+                            <x:String>Date added</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+
+            </Grid>
+
+            <!-- ۳. بازی‌ها: یک کارت می‌نویسیم، برای همه تکرار می‌شه -->
+            <CollectionView Grid.Row="2" SelectionMode="None" ItemsSource="{Binding Games}">
+
+                <!-- وقتی هیچ بازی‌ای نیست -->
+                <CollectionView.EmptyView>
+                    <Label Text="No games to show. Click “+ Add games” to pick ISO files, or add a folder in Settings."
+                           Style="{StaticResource Muted}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical"
+                                     Span="6"
+                                     HorizontalItemSpacing="16"
+                                     VerticalItemSpacing="20" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GameCard">
+                        <VerticalStackLayout Spacing="8">
+
+                            <VerticalStackLayout.GestureRecognizers>
+                                <!-- Command مال خود صفحه‌ست، نه مال کارت؛ پس باید بریم بالا تا ViewModel -->
+                                <TapGestureRecognizer Command="{Binding OpenDetailsCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}" CommandParameter="{Binding .}" />
+                            </VerticalStackLayout.GestureRecognizers>
+
+                            <!-- جلد -->
+                            <Border HeightRequest="170"
+                                    BackgroundColor="{Binding Cover}"
+                                    Opacity="{Binding CoverOpacity}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 10"
+                                    Padding="12">
+                                <Grid RowDefinitions="Auto,*,Auto">
+                                    <Label Text="{Binding Region}"
+                                           FontSize="11" FontAttributes="Bold" TextColor="White" />
+                                    <Label Grid.Row="2" Text="{Binding ShortName}"
+                                           FontSize="16" FontAttributes="Bold" TextColor="White" />
+                                </Grid>
+                            </Border>
+
+                            <!-- اسم و وضعیت -->
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding Title}"
+                                       Style="{StaticResource Body}"
+                                       LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding Info}" Style="{StaticResource Muted}" FontSize="12">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsMissing}" Value="True">
+                                            <Setter Property="TextColor" Value="{DynamicResource XWarning}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+
+                            <!-- فقط وقتی فایل بازی پیدا نمی‌شه -->
+                            <Button IsVisible="{Binding IsMissing}"
+                                    Text="Remove from library"
+                                    Style="{StaticResource SecondaryButton}"
+                                    FontSize="12"
+                                    CommandParameter="{Binding .}"
+                                    Command="{Binding RemoveGameCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}" />
+
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+            </CollectionView>
+
+            <!-- ۴. بازی انتخاب‌شده -->
+            <Border IsVisible="{Binding HasSelection}" Grid.Row="3" Style="{StaticResource Panel}" Padding="16,12">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
+
+                    <BoxView Color="{Binding SelectedGame.Cover}" WidthRequest="32" HeightRequest="40" CornerRadius="6" />
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="{Binding SelectedGame.Title}" Style="{StaticResource Body}" FontAttributes="Bold" />
+                        <Label Text="{Binding SelectedGame.Summary}" Style="{StaticResource Muted}" FontSize="12" />
+                    </VerticalStackLayout>
+
+                    <Button Grid.Column="2" Text="Details" Style="{StaticResource SecondaryButton}" Command="{Binding OpenDetailsCommand}" CommandParameter="{Binding SelectedGame}" />
+                    <Button Grid.Column="3" Text="▶ Play" Style="{StaticResource PrimaryButton}" Command="{Binding PlayCommand}" CommandParameter="{Binding SelectedGame}" />
+
+                </Grid>
+            </Border>
+
+        </Grid>
+    </Grid>
+</ContentPage>

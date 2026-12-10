@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:XemuManager.Desktop.Views.Controls"
+             xmlns:views="clr-namespace:XemuManager.Desktop.Views"
+             xmlns:vm="clr-namespace:XemuManager.Desktop.ViewModels"
+             x:Class="XemuManager.Desktop.Views.GameDetailPage"
+             x:DataType="vm:GameDetailViewModel"
+             BackgroundColor="{DynamicResource XBackground}">
+
+    <ContentPage.Resources>
+        <!-- کادر کوچک آمار -->
+        <Style x:Key="Stat" TargetType="Border" BasedOn="{StaticResource Panel}">
+            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        </Style>
+        <Style x:Key="StatValue" TargetType="Label" BasedOn="{StaticResource Heading}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+
+        <!-- چهار شکل سطر تنظیمات؛ فقط کنترل سمت راست فرق داره -->
+        <DataTemplate x:Key="ToggleRow" x:DataType="vm:ToggleSetting">
+            <Grid ColumnDefinitions="*,260" ColumnSpacing="16">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding Title}" Style="{StaticResource Body}" />
+                    <Label Text="{Binding Hint}" Style="{StaticResource Muted}" FontSize="12" />
+                </VerticalStackLayout>
+                <Switch Grid.Column="1" Style="{StaticResource Toggle}" HorizontalOptions="End" IsToggled="{Binding Value}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="ChoiceRow" x:DataType="vm:ChoiceSetting">
+            <Grid ColumnDefinitions="*,260" ColumnSpacing="16">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding Title}" Style="{StaticResource Body}" />
+                    <Label Text="{Binding Hint}" Style="{StaticResource Muted}" FontSize="12" />
+                </VerticalStackLayout>
+                <Picker Grid.Column="1" TextColor="{DynamicResource XText}" VerticalOptions="Center" ItemsSource="{Binding Labels}" SelectedIndex="{Binding Index}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="TextRow" x:DataType="vm:TextSetting">
+            <Grid ColumnDefinitions="*,260" ColumnSpacing="16">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding Title}" Style="{StaticResource Body}" />
+                    <Label Text="{Binding Hint}" Style="{StaticResource Muted}" FontSize="12" />
+                </VerticalStackLayout>
+                <Entry Grid.Column="1" Text="{Binding Value}" Placeholder="{Binding Placeholder}" PlaceholderColor="{DynamicResource XTextMuted}" TextColor="{DynamicResource XText}" VerticalOptions="Center" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="SliderRow" x:DataType="vm:SliderSetting">
+            <Grid ColumnDefinitions="*,260" ColumnSpacing="16">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding Title}" Style="{StaticResource Body}" />
+                    <Label Text="{Binding Hint}" Style="{StaticResource Muted}" FontSize="12" />
+                </VerticalStackLayout>
+                <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Value}" MinimumTrackColor="{DynamicResource XAccent}" ThumbColor="{DynamicResource XAccent}" VerticalOptions="Center" />
+            </Grid>
+        </DataTemplate>
+
+        <views:SettingTemplateSelector x:Key="SettingRows"
+                                       Toggle="{StaticResource ToggleRow}"
+                                       Choice="{StaticResource ChoiceRow}"
+                                       Text="{StaticResource TextRow}"
+                                       Slider="{StaticResource SliderRow}" />
+    </ContentPage.Resources>
+
+    <Grid ColumnDefinitions="232,*">
+
+        <controls:Sidebar Grid.Column="0" />
+
+        <ScrollView Grid.Column="1">
+            <VerticalStackLayout Padding="32,20" Spacing="24">
+
+                <Button Text="‹ Library"
+                        Command="{Binding BackCommand}"
+                        Style="{StaticResource Chip}"
+                        HorizontalOptions="Start" />
+
+                <!-- ۱. جلد + مشخصات -->
+                <Grid ColumnDefinitions="180,*" ColumnSpacing="28">
+
+                    <Border HeightRequest="225"
+                            VerticalOptions="Start"
+                            BackgroundColor="{Binding Game.Cover}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="14">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <Label Text="{Binding Game.Region}" FontSize="11" FontAttributes="Bold" TextColor="White" />
+                            <Label Grid.Row="2" Text="{Binding Game.ShortName}" FontSize="22" FontAttributes="Bold" TextColor="White" />
+                        </Grid>
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="14">
+
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{Binding Game.Title}"
+                                   FontSize="32" FontAttributes="Bold" TextColor="{DynamicResource XText}" />
+                            <Button Text="{Binding FavoriteText}"
+                                    Command="{Binding ToggleFavoriteCommand}"
+                                    Style="{StaticResource SecondaryButton}"
+                                    TextColor="{DynamicResource XAccentText}" WidthRequest="40" Padding="0" />
+                        </HorizontalStackLayout>
+
+                        <Label Text="{Binding Game.Game.FilePath}" Style="{StaticResource Muted}" LineBreakMode="MiddleTruncation" />
+
+                        <HorizontalStackLayout Spacing="12">
+                            <Button Text="▶ Play" Command="{Binding PlayCommand}" Style="{StaticResource PrimaryButton}" WidthRequest="120" />
+                            <Button Text="Show file" Command="{Binding ShowFileCommand}" Style="{StaticResource SecondaryButton}" />
+                            <Button Text="Remove" Command="{Binding RemoveCommand}" Style="{StaticResource SecondaryButton}" TextColor="{DynamicResource XDanger}" />
+                        </HorizontalStackLayout>
+
+                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+                            <Border Style="{StaticResource Stat}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="Play time" Style="{StaticResource Muted}" FontSize="12" />
+                                    <Label Text="{Binding PlayTimeText}" Style="{StaticResource StatValue}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource Stat}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="Last played" Style="{StaticResource Muted}" FontSize="12" />
+                                    <Label Text="{Binding LastPlayedText}" Style="{StaticResource StatValue}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource Stat}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="File size" Style="{StaticResource Muted}" FontSize="12" />
+                                    <Label Text="{Binding Game.Info}" Style="{StaticResource StatValue}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="3" Style="{StaticResource Stat}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="Title ID" Style="{StaticResource Muted}" FontSize="12" />
+                                    <Label Text="{Binding Game.Game.TitleId}" Style="{StaticResource StatValue}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- ۲. تنظیمات عمومی یا مخصوص این بازی -->
+                <Border Style="{StaticResource Panel}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Use global settings" Style="{StaticResource Body}" FontAttributes="Bold" />
+                            <Label Text="Turn this off to change settings for this game only." Style="{StaticResource Muted}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" Style="{StaticResource Toggle}" IsToggled="{Binding UseGlobal}" />
+                    </Grid>
+                </Border>
+
+                <!-- ۳. تنظیمات: یک کادر برای هر دسته، یک سطر برای هر تنظیم -->
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Sections}"
+                                     IsEnabled="{Binding UsesOwnSettings}"
+                                     Spacing="24">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SettingSection">
+                            <Border Style="{StaticResource Panel}">
+                                <VerticalStackLayout Spacing="16">
+                                    <Label Text="{Binding Title}" Style="{StaticResource Heading}" />
+                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}"
+                                                         BindableLayout.ItemTemplateSelector="{StaticResource SettingRows}"
+                                                         Spacing="16" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- ۴. دکمه‌های پایین -->
+                <HorizontalStackLayout Spacing="12" HorizontalOptions="End">
+                    <Button Text="Reset to global" Command="{Binding ResetCommand}" Style="{StaticResource SecondaryButton}" />
+                    <Button Text="{Binding SaveText}" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" />
+                </HorizontalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -20,8 +20,16 @@ public class LibraryScanner<TReader>(string path, ISearchClient searchClient)
 
         foreach (var filePath in paths)
         {
-            if (TReader.Read(filePath) is { } metadata)
-                metadatas[filePath] = metadata;
+            // A broken or locked file is skipped, so it can't stop the whole scan.
+            try
+            {
+                if (TReader.Read(filePath) is { } metadata)
+                    metadatas[filePath] = metadata;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
+                                           or ArgumentException or OverflowException)
+            {
+            }
         }
         return metadatas;
     }

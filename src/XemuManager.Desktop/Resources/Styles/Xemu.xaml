@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ظاهرهای مشترک همه صفحه‌ها -->
+
+    <!-- کادر تیره با گوشه گرد -->
+    <Style x:Key="Panel" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource XSurface}" />
+        <Setter Property="Stroke" Value="{DynamicResource XLine}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="Padding" Value="20,16" />
+    </Style>
+
+    <!-- برچسب کوچک سبز -->
+    <Style x:Key="Badge" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource XAccentSoft}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+
+    <Style x:Key="BadgeText" TargetType="Label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource XAccentText}" />
+    </Style>
+
+    <!-- متن معمولی -->
+    <Style x:Key="Body" TargetType="Label">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor" Value="{DynamicResource XText}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- متن کم‌رنگ -->
+    <Style x:Key="Muted" TargetType="Label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{DynamicResource XTextMuted}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- عنوان بخش -->
+    <Style x:Key="Heading" TargetType="Label">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{DynamicResource XText}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- دکمه اصلی (سبز) -->
+    <Style x:Key="PrimaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{DynamicResource XAccent}" />
+        <Setter Property="TextColor" Value="{DynamicResource XOnAccent}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- دکمه فرعی (فقط خط دور) -->
+    <Style x:Key="SecondaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{DynamicResource XSurface}" />
+        <Setter Property="TextColor" Value="{DynamicResource XText}" />
+        <Setter Property="BorderColor" Value="{DynamicResource XLine}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- دکمه گرد فیلتر -->
+    <Style x:Key="Chip" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{DynamicResource XTextSoft}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="HeightRequest" Value="32" />
+    </Style>
+
+    <!-- دکمه انتخاب‌شده (فیلتر یا گزینه) -->
+    <Style x:Key="ChipActive" TargetType="Button" BasedOn="{StaticResource Chip}">
+        <Setter Property="BackgroundColor" Value="{DynamicResource XAccentSoft}" />
+        <Setter Property="TextColor" Value="{DynamicResource XAccentText}" />
+        <Setter Property="BorderColor" Value="{DynamicResource XAccentText}" />
+    </Style>
+
+    <!-- کلید روشن و خاموش -->
+    <Style x:Key="Toggle" TargetType="Switch">
+        <Setter Property="OnColor" Value="{DynamicResource XAccent}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+</ResourceDictionary>
