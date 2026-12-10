@@ -53,6 +53,18 @@ public partial class LibraryViewModel : ObservableObject
 
     public bool HasSelection => SelectedGame is not null;
 
+    // فقط یک کارت در هر لحظه انتخاب‌شده‌ست
+    partial void OnSelectedGameChanged(GameCard? oldValue, GameCard? newValue)
+    {
+        if (oldValue is not null)
+            oldValue.IsSelected = false;
+        if (newValue is not null)
+            newValue.IsSelected = true;
+    }
+
+    [RelayCommand]
+    private void Select(GameCard card) => SelectedGame = card;
+
     // خود Toolkit این متد رو صدا می‌زنه وقتی SearchText عوض بشه
     partial void OnSearchTextChanged(string value) => ShowGames();
 
@@ -156,6 +168,7 @@ public partial class LibraryViewModel : ObservableObject
     private void ShowGames()
     {
         var query = SearchText.Trim();
+        var selectedPath = SelectedGame?.Game.FilePath;
         Games = _all
             .Where(card => card.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
                            || Path.GetFileName(card.Game.FilePath).Contains(query, StringComparison.OrdinalIgnoreCase)
@@ -164,6 +177,8 @@ public partial class LibraryViewModel : ObservableObject
 
         CountText = _all.Count == 1 ? "1 game" : $"{_all.Count} games";
         AllText = $"All {_all.Count}";
-        SelectedGame = Games.FirstOrDefault(card => !card.IsMissing);
+        // بعد از اسکن یا جستجو، همون بازی قبلی انتخاب بمونه
+        SelectedGame = Games.FirstOrDefault(card => card.Game.FilePath == selectedPath)
+                       ?? Games.FirstOrDefault(card => !card.IsMissing);
     }
 }

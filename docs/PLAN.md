@@ -18,6 +18,25 @@ Next:
 - Unit tests for Core (the test project is empty)
 - Update the README, add a LICENSE
 
+## Planned refactor — share code across platforms
+
+Goal: a new platform or UI (e.g. Avalonia for Linux) only needs views and OS-specific code. No behaviour change.
+
+```
+XemuManager.Core          database, scanning, downloading, launching
+XemuManager.ViewModels    new: the logic of every page, no MAUI dependency
+XemuManager.Desktop       XAML, theme and Platforms/ only
+```
+
+- Move to `ViewModels`: all view models, `SettingSections`, `GamePlayer`
+- Put the MAUI calls they make behind interfaces: `IDialogs` (alerts), `INavigator` (`Shell` navigation), `IFilePicker`, `IUiThread` (`MainThread`), `IThemeService`; replace `Color` with a hex string
+- Move to `Core`: region names and the fallback title, adding single game files (and rejecting invalid ones), user-facing download error messages
+- Remove duplicates:
+  - the `.iso` / `.xiso` extensions are written in three places
+  - reading the chosen system file is written in three places
+  - the `XemuManager` data folder path is written in three places
+  - `LibraryScanner` and `GameLibrary` both scan
+
 ## Principles
 
 - **Core has no UI dependency.** Everything that talks to the file system, xemu, the network or disc images lives in `XemuManager.Core` and is unit-tested. The Avalonia project only contains Views and ViewModels.

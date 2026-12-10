@@ -1,11 +1,27 @@
+using System.ComponentModel;
 using XemuManager.Core.LibraryManager;
 
 namespace XemuManager.Desktop.ViewModels;
 
 // اطلاعاتی که یک کارت روی صفحه لازم داره
 public record GameCard(XboxMetaData Game, string Title, string ShortName, string Region, string Info, Color Cover,
-    bool IsMissing)
+    bool IsMissing) : INotifyPropertyChanged
 {
+    private bool _isSelected;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    // کارت انتخاب‌شده دورش خط سبز می‌گیره
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            _isSelected = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+        }
+    }
+
     private static readonly string[] CoverColors =
         ["#2D5A3D", "#B8561E", "#1F3F73", "#7A4A1D", "#6B1D1D", "#1F5F7A", "#3F3A82", "#7A2E58"];
 

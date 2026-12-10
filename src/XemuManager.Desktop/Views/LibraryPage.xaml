@@ -109,16 +109,29 @@
 
                             <VerticalStackLayout.GestureRecognizers>
                                 <!-- Command مال خود صفحه‌ست، نه مال کارت؛ پس باید بریم بالا تا ViewModel -->
-                                <TapGestureRecognizer Command="{Binding OpenDetailsCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}" CommandParameter="{Binding .}" />
+                                <!-- یک کلیک: انتخاب -->
+                                <TapGestureRecognizer Command="{Binding SelectCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}" CommandParameter="{Binding .}" />
+                                <!-- دو کلیک: صفحه جزئیات -->
+                                <TapGestureRecognizer NumberOfTapsRequired="2" Command="{Binding OpenDetailsCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}" CommandParameter="{Binding .}" />
                             </VerticalStackLayout.GestureRecognizers>
 
                             <!-- جلد -->
                             <Border HeightRequest="170"
                                     BackgroundColor="{Binding Cover}"
                                     Opacity="{Binding CoverOpacity}"
-                                    StrokeThickness="0"
+                                    StrokeThickness="3"
                                     StrokeShape="RoundRectangle 10"
                                     Padding="12">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Stroke" Value="Transparent" />
+                                        <Style.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Stroke" Value="{DynamicResource XAccent}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
                                 <Grid RowDefinitions="Auto,*,Auto">
                                     <Label Text="{Binding Region}"
                                            FontSize="11" FontAttributes="Bold" TextColor="White" />
