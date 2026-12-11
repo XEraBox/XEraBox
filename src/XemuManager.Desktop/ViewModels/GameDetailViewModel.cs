@@ -9,7 +9,8 @@ namespace XemuManager.Desktop.ViewModels;
 
 // IQueryAttributable یعنی: وقتی میایم این صفحه، می‌تونیم بهش اطلاعات بفرستیم
 public partial class GameDetailViewModel(
-    GameProfileStore profiles, XemuConfig config, GameLibrary library, GamePlayer player, IFolderOpener folders)
+    GameProfileStore profiles, XemuConfig config, GameLibrary library, GamePlayer player, IFolderOpener folders,
+    CoverStore covers)
     : ObservableObject, IQueryAttributable
 {
     private GameProfile? _profile;
@@ -21,6 +22,7 @@ public partial class GameDetailViewModel(
     [ObservableProperty] public partial string LastPlayedText { get; set; } = "";
     [ObservableProperty] public partial string FavoriteText { get; set; } = "☆";
     [ObservableProperty] public partial string SaveText { get; set; } = "Save changes";
+    [ObservableProperty] public partial bool HasCustomCover { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UsesOwnSettings))]
@@ -41,6 +43,7 @@ public partial class GameDetailViewModel(
         _profile = profiles.Load(GameProfileStore.KeyOf(game.Game));
         UseGlobal = _profile.UseGlobal;
         SaveText = "Save changes";
+        HasCustomCover = covers.HasCustom(game.Game.TitleId);
         ShowSettings(GameProfileStore.SettingsOf(_profile) ?? ReadGlobal());
         ShowStats();
     }
@@ -122,6 +125,46 @@ public partial class GameDetailViewModel(
         latest.IsFavorite = !latest.IsFavorite;
         profiles.Save(latest);
         ShowStats();
+    }
+
+    // عکس دلخواه خود کاربر
+    [RelayCommand]
+    private async Task ChangeCoverAsync()
+    {
+        if (Game is null)
+            return;
+
+        try
+        {
+            var file = await FilePicker.Default.PickAsync(new PickOptions
+            {
+                PickerTitle = "Choose a cover picture",
+                FileTypes = FileTypes.Of(".jpg", ".jpeg", ".png"),
+            });
+            if (file is null)
+                return;
+
+            covers.SetCustom(Game.Game.TitleId, file.FullPath);
+            Game.CoverImage = covers.Find(Game.Game.TitleId);
+            HasCustomCover = true;
+        }
+        catch (Exception ex)
+        {
+            await Dialogs.AlertAsync("Could not use this picture", ex.Message);
+        }
+    }
+
+    // برگشت به کاور اینترنتی
+    [RelayCommand]
+    private async Task ResetCoverAsync()
+    {
+        if (Game is null)
+            return;
+
+        Game.CoverImage = null;
+        covers.RemoveCustom(Game.Game.TitleId);
+        HasCustomCover = false;
+        Game.CoverImage = await covers.GetAsync(Game.Game.TitleId);
     }
 
     [RelayCommand]

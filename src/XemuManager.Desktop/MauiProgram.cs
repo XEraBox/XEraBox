@@ -59,6 +59,7 @@ public static class MauiProgram
 
 		services.AddHttpClient<IGitHubReleaseManager, GitHubReleaseManager>();
 		services.AddHttpClient<IFileDownloader, FileDownloader>();
+		services.AddHttpClient<CoverStore>();
 		services.AddTransient<IDownloader, Downloader>();
 		services.AddTransient<XemuInstaller>();
 		services.AddTransient<XemuLauncher>();
@@ -67,6 +68,7 @@ public static class MauiProgram
 		services.AddSingleton<GameRunner>();
 		services.AddTransient<GameProfileStore>();
 		services.AddTransient<GamePlayer>();
+		services.AddTransient<UpdateCheck>();
 		services.AddTransient<GameDetailViewModel>();
 		services.AddTransient<GameDetailPage>();
 		services.AddTransient<MainPage>();

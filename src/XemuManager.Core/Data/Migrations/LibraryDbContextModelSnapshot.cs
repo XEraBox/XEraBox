@@ -23,6 +23,9 @@ namespace XemuManager.Core.Data.Migrations
                         .HasColumnType("TEXT")
                         .UseCollation("NOCASE");
 
+                    b.Property<long>("AddedAt")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("DiscNumber")
                         .HasColumnType("INTEGER");
 

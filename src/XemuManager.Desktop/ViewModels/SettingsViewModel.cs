@@ -14,6 +14,7 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial List<string> Folders { get; set; } = [];
     [ObservableProperty] public partial List<string> Files { get; set; } = [];
     [ObservableProperty] public partial int ThemeIndex { get; set; }
+    [ObservableProperty] public partial bool CheckUpdates { get; set; }
 
     public SettingsViewModel(LibraryDatabase database, IFolderPicker folderPicker)
     {
@@ -23,6 +24,7 @@ public partial class SettingsViewModel : ObservableObject
 
         // لیست، انتخابی که دفعه قبل ذخیره شده رو نشون بده
         ThemeIndex = Theme.Saved;
+        CheckUpdates = UpdateCheck.Enabled;
     }
 
     public void Load()
@@ -36,6 +38,8 @@ public partial class SettingsViewModel : ObservableObject
         if (value >= 0)
             Theme.Apply(Application.Current!, value);
     }
+
+    partial void OnCheckUpdatesChanged(bool value) => UpdateCheck.Enabled = value;
 
     [RelayCommand]
     private async Task AddFolderAsync()

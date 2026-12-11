@@ -78,17 +78,27 @@
                 <!-- ۱. جلد + مشخصات -->
                 <Grid ColumnDefinitions="180,*" ColumnSpacing="28">
 
-                    <Border HeightRequest="225"
-                            VerticalOptions="Start"
-                            BackgroundColor="{Binding Game.Cover}"
-                            StrokeThickness="0"
-                            StrokeShape="RoundRectangle 12"
-                            Padding="14">
-                        <Grid RowDefinitions="Auto,*,Auto">
-                            <Label Text="{Binding Game.Region}" FontSize="11" FontAttributes="Bold" TextColor="White" />
-                            <Label Grid.Row="2" Text="{Binding Game.ShortName}" FontSize="22" FontAttributes="Bold" TextColor="White" />
-                        </Grid>
-                    </Border>
+                    <VerticalStackLayout Spacing="8">
+                        <Border HeightRequest="250"
+                                BackgroundColor="{Binding Game.Cover}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12">
+                            <Grid>
+                                <Grid RowDefinitions="Auto,*,Auto" Padding="14">
+                                    <Label Text="{Binding Game.Region}" FontSize="11" FontAttributes="Bold" TextColor="White" />
+                                    <Label Grid.Row="2" Text="{Binding Game.ShortName}" FontSize="22" FontAttributes="Bold" TextColor="White" />
+                                </Grid>
+                                <Image Source="{Binding Game.CoverImage}"
+                                       IsVisible="{Binding Game.HasCover}"
+                                       Aspect="AspectFill" />
+                            </Grid>
+                        </Border>
+                        <Button Text="Change cover" Command="{Binding ChangeCoverCommand}" Style="{StaticResource SecondaryButton}" />
+                        <Button Text="Use default cover"
+                                IsVisible="{Binding HasCustomCover}"
+                                Command="{Binding ResetCoverCommand}"
+                                Style="{StaticResource SecondaryButton}" />
+                    </VerticalStackLayout>
 
                     <VerticalStackLayout Grid.Column="1" Spacing="14">
 

@@ -16,6 +16,13 @@ public class GameProfileStore(LibraryDatabase database)
         return db.Profiles.Find(key) ?? new GameProfile { Key = key };
     }
 
+    /// <returns>Every saved profile, by its key.</returns>
+    public Dictionary<string, GameProfile> LoadAll()
+    {
+        using var db = database.Open();
+        return db.Profiles.ToDictionary(p => p.Key);
+    }
+
     public void Save(GameProfile profile)
     {
         using var db = database.Open();

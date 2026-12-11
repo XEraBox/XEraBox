@@ -11,6 +11,10 @@ public partial class LibraryViewModel : ObservableObject
     private readonly GameLibrary _library;
     private readonly LibraryWatcher _watcher;
     private readonly GamePlayer _player;
+    private readonly CoverStore _covers;
+    private readonly GameProfileStore _profiles;
+    private readonly UpdateCheck _updates;
+    private LibraryFilter _filter = LibraryFilter.All;
     private readonly PathStore _folders;
     private readonly PathStore _files;
     private List<GameCard> _all = [];
@@ -19,8 +23,11 @@ public partial class LibraryViewModel : ObservableObject
     private bool _scanAgain;
 
     public LibraryViewModel(LibraryDatabase database, GameLibrary library, LibraryWatcher watcher, IDriveNotifier drives,
-        GamePlayer player)
+        GamePlayer player, CoverStore covers, GameProfileStore profiles, UpdateCheck updates)
     {
+        _profiles = profiles;
+        _updates = updates;
+        _covers = covers;
         _player = player;
         _library = library;
         _watcher = watcher;
@@ -37,6 +44,43 @@ public partial class LibraryViewModel : ObservableObject
     {
         if (CurrentPaths() != _scannedPaths)
             await ScanAsync();
+        else
+            RefreshProfiles();   // شاید توی صفحه جزئیات ستاره خورده باشه
+
+        _ = _updates.RunOnceAsync();
+    }
+
+    // علاقه‌مندی و آخرین بازی رو از دیتابیس روی کارت‌ها می‌ذاره
+    private void ApplyProfiles(List<GameCard> cards)
+    {
+        var saved = _profiles.LoadAll();
+        foreach (var card in cards)
+        {
+            saved.TryGetValue(GameProfileStore.KeyOf(card.Game), out var profile);
+            card.IsFavorite = profile?.IsFavorite ?? false;
+            card.LastPlayed = profile?.LastPlayedUtc;
+        }
+    }
+
+    private void RefreshProfiles()
+    {
+        ApplyProfiles(_all);
+        ShowGames();
+    }
+
+    // کاورهایی که نداریم رو یکی‌یکی می‌گیره؛ هر کدوم رسید، کارتش به‌روز می‌شه
+    private async Task LoadCoversAsync(List<GameCard> cards)
+    {
+        try
+        {
+            foreach (var card in cards)
+                card.CoverImage ??= await _covers.GetAsync(card.Game.TitleId);
+        }
+        catch (Exception ex)
+        {
+            // بدون کاور هم برنامه کار می‌کنه
+            System.Diagnostics.Debug.WriteLine(ex);
+        }
     }
 
     private string CurrentPaths() => string.Join("|", _folders.Load().Concat(_files.Load()));
@@ -45,7 +89,18 @@ public partial class LibraryViewModel : ObservableObject
     [ObservableProperty] public partial string SearchText { get; set; } = "";
     [ObservableProperty] public partial List<GameCard> Games { get; set; } = [];
     [ObservableProperty] public partial string CountText { get; set; } = "";
-    [ObservableProperty] public partial string AllText { get; set; } = "All";
+    [ObservableProperty] public partial List<FilterChip> Filters { get; set; } = [];
+    [ObservableProperty] public partial string EmptyText { get; set; } = "";
+    [ObservableProperty] public partial int SortIndex { get; set; }
+
+    partial void OnSortIndexChanged(int value) => ShowGames();
+
+    [RelayCommand]
+    private void SetFilter(FilterChip chip)
+    {
+        _filter = chip.Filter;
+        ShowGames();
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
@@ -97,6 +152,9 @@ public partial class LibraryViewModel : ObservableObject
                 _all = await Task.Run(() => ToCards(_library.Refresh()));
                 ShowGames();
             } while (_scanAgain);
+
+            // منتظرش نمی‌مونیم، تا برنامه معطل اینترنت نشه
+            _ = LoadCoversAsync(_all);
         }
         catch (Exception ex)
         {
@@ -158,27 +216,87 @@ public partial class LibraryViewModel : ObservableObject
         : Shell.Current.GoToAsync(nameof(GameDetailPage), new Dictionary<string, object> { ["game"] = card });
 
     [RelayCommand]
-    private Task PlayAsync(GameCard? card) =>
-        card is null ? Task.CompletedTask : _player.PlayAsync(card.Game);
+    private async Task PlayAsync(GameCard? card)
+    {
+        if (card is null)
+            return;
 
-    private static List<GameCard> ToCards(IEnumerable<LibraryGame> games) =>
-        games.Select(GameCard.From).OrderBy(card => card.Title).ToList();
+        await _player.PlayAsync(card.Game);
+        RefreshProfiles();
+    }
 
-    // لیست رو با توجه به متن جستجو آماده می‌کنه
+    private List<GameCard> ToCards(IEnumerable<LibraryGame> games)
+    {
+        var cards = games.Select(game =>
+            {
+                var card = GameCard.From(game);
+                card.CoverImage = _covers.Find(card.Game.TitleId);
+                return card;
+            })
+            .ToList();
+        ApplyProfiles(cards);
+        return cards;
+    }
+
+    // لیست رو با توجه به فیلتر، متن جستجو و مرتب‌سازی آماده می‌کنه
     private void ShowGames()
     {
         var query = SearchText.Trim();
         var selectedPath = SelectedGame?.Game.FilePath;
-        Games = _all
+
+        var found = _all
+            .Where(card => Matches(card, _filter))
             .Where(card => card.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
                            || Path.GetFileName(card.Game.FilePath).Contains(query, StringComparison.OrdinalIgnoreCase)
-                           || card.Game.TitleId.Contains(query, StringComparison.OrdinalIgnoreCase))
-            .ToList();
+                           || card.Game.TitleId.Contains(query, StringComparison.OrdinalIgnoreCase));
+        Games = Sort(found).ToList();
 
         CountText = _all.Count == 1 ? "1 game" : $"{_all.Count} games";
-        AllText = $"All {_all.Count}";
+        Filters =
+        [
+            Chip(LibraryFilter.All, $"All {_all.Count}"),
+            Chip(LibraryFilter.Favorites, "Favorites"),
+            Chip(LibraryFilter.RecentlyPlayed, "Recently played"),
+            Chip(LibraryFilter.NeedsAttention, "Needs attention"),
+        ];
+        EmptyText = EmptyMessage();
+
         // بعد از اسکن یا جستجو، همون بازی قبلی انتخاب بمونه
         SelectedGame = Games.FirstOrDefault(card => card.Game.FilePath == selectedPath)
                        ?? Games.FirstOrDefault(card => !card.IsMissing);
+    }
+
+    private FilterChip Chip(LibraryFilter filter, string text) => new(filter, text, filter == _filter);
+
+    private static bool Matches(GameCard card, LibraryFilter filter) => filter switch
+    {
+        LibraryFilter.Favorites => card.IsFavorite,
+        LibraryFilter.RecentlyPlayed => card.LastPlayed is not null,
+        LibraryFilter.NeedsAttention => card.NeedsAttention,
+        _ => true,
+    };
+
+    // ترتیب گزینه‌ها همونیه که توی Picker نوشته شده
+    private IEnumerable<GameCard> Sort(IEnumerable<GameCard> cards) => SortIndex switch
+    {
+        1 => cards.OrderByDescending(card => card.LastPlayed).ThenBy(card => card.Title),
+        2 => cards.OrderByDescending(card => card.AddedAt).ThenBy(card => card.Title),
+        _ => cards.OrderBy(card => card.Title),
+    };
+
+    private string EmptyMessage()
+    {
+        if (_all.Count == 0)
+            return "No games to show. Click “+ Add games” to pick ISO files, or add a folder in Settings.";
+        if (SearchText.Trim().Length > 0)
+            return "No games match your search.";
+
+        return _filter switch
+        {
+            LibraryFilter.Favorites => "No favorites yet. Open a game and click the star.",
+            LibraryFilter.RecentlyPlayed => "You haven't played any game yet.",
+            LibraryFilter.NeedsAttention => "All your games are fine.",
+            _ => "No games to show.",
+        };
     }
 }

@@ -25,6 +25,8 @@ public class GameEntry
     public long ModifiedAt { get; set; }
     /// <summary>The file wasn't there the last time we looked (deleted, or drive unplugged).</summary>
     public bool IsMissing { get; set; }
+    /// <summary>When the game first showed up in the library (UTC ticks).</summary>
+    public long AddedAt { get; set; }
 }
 
 /// <summary>What the user did with one game.</summary>

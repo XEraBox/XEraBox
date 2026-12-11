@@ -8,6 +8,23 @@ public record GameCard(XboxMetaData Game, string Title, string ShortName, string
     bool IsMissing) : INotifyPropertyChanged
 {
     private bool _isSelected;
+    private string? _coverImage;
+
+    // مسیر عکس کاور؛ تا وقتی نداریم، همون جلد رنگی دیده می‌شه
+    public string? CoverImage
+    {
+        get => _coverImage;
+        set
+        {
+            if (_coverImage == value)
+                return;
+            _coverImage = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CoverImage)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasCover)));
+        }
+    }
+
+    public bool HasCover => CoverImage is not null;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -27,6 +44,14 @@ public record GameCard(XboxMetaData Game, string Title, string ShortName, string
 
     public string Summary => $"{Region} · {Info}";
 
+    // برای فیلتر و مرتب‌سازی
+    public long AddedAt { get; init; }
+    public bool IsFavorite { get; set; }
+    public DateTime? LastPlayed { get; set; }
+
+    // فایلش پیدا نمی‌شه، یا فرمتی داره که xemu اجراش نمی‌کنه
+    public bool NeedsAttention => IsMissing || Game.ImageType != ImageType.Xiso;
+
     // جلدِ بازیِ گم‌شده کم‌رنگ می‌شه
     public double CoverOpacity => IsMissing ? 0.35 : 1;
 
@@ -43,7 +68,10 @@ public record GameCard(XboxMetaData Game, string Title, string ShortName, string
         var color = CoverColors[(int)((uint)game.TitleId.GetHashCode() % CoverColors.Length)];
 
         return new GameCard(game, title, title.ToUpperInvariant(), RegionName(game.Region),
-            entry.IsMissing ? "Not found" : $"{gigabytes:0.0} GB", Color.FromArgb(color), entry.IsMissing);
+            entry.IsMissing ? "Not found" : $"{gigabytes:0.0} GB", Color.FromArgb(color), entry.IsMissing)
+        {
+            AddedAt = entry.AddedAt,
+        };
     }
 
     private static string RegionName(GameRegion region)

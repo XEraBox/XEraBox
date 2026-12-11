@@ -94,20 +94,9 @@
                                 </Picker.ItemsSource>
                             </Picker>
                         </Grid>
-                        <Grid ColumnDefinitions="*,260">
-                            <Label Text="Language" Style="{StaticResource Body}" />
-                            <Picker Grid.Column="1" TextColor="{DynamicResource XText}" SelectedIndex="0">
-                                <Picker.ItemsSource>
-                                    <x:Array Type="{x:Type x:String}">
-                                        <x:String>English</x:String>
-                                        <x:String>فارسی</x:String>
-                                    </x:Array>
-                                </Picker.ItemsSource>
-                            </Picker>
-                        </Grid>
                         <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Check for updates on start" Style="{StaticResource Body}" />
-                            <Switch Grid.Column="1" Style="{StaticResource Toggle}" IsToggled="True" />
+                            <Label Text="Check for xemu updates on start" Style="{StaticResource Body}" />
+                            <Switch Grid.Column="1" Style="{StaticResource Toggle}" IsToggled="{Binding CheckUpdates}" />
                         </Grid>
                     </VerticalStackLayout>
                 </Border>

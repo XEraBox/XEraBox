@@ -3,7 +3,7 @@ using XemuManager.Core.Data;
 namespace XemuManager.Core.LibraryManager;
 
 /// <summary>A game in the library, as cached in the database.</summary>
-public record LibraryGame(XboxMetaData Metadata, long FileSize, long ModifiedAt, bool IsMissing = false);
+public record LibraryGame(XboxMetaData Metadata, long FileSize, long ModifiedAt, bool IsMissing = false, long AddedAt = 0);
 
 /// <summary>
 /// The games of the library. <see cref="Load"/> is instant because it only reads the
@@ -21,7 +21,8 @@ public class GameLibrary(LibraryDatabase database)
                 new XboxMetaData(g.FilePath, g.ImageType, g.TitleId, g.Title, g.Region, g.Version, g.DiscNumber),
                 g.FileSize,
                 g.ModifiedAt,
-                g.IsMissing))
+                g.IsMissing,
+                g.AddedAt))
             .ToList();
     }
 
@@ -49,7 +50,8 @@ public class GameLibrary(LibraryDatabase database)
                 if (known is not null && known.FileSize == size && known.ModifiedAt == modified)
                     found[path] = known with { IsMissing = false };
                 else if (XisoReader.Read(path) is { } metadata)
-                    found[path] = new LibraryGame(metadata, size, modified);
+                    found[path] = new LibraryGame(metadata, size, modified,
+                        AddedAt: known?.AddedAt ?? DateTime.UtcNow.Ticks);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
                                            or ArgumentException or OverflowException)
@@ -68,8 +70,12 @@ public class GameLibrary(LibraryDatabase database)
                 continue;
 
             // The same game showed up somewhere else: it was moved or renamed, not lost
-            if (newGames.Any(g => IsSameGame(g, game)))
+            if (newGames.FirstOrDefault(g => IsSameGame(g, game)) is { } moved)
+            {
+                // It keeps the date it was first added
+                found[moved.Metadata.FilePath] = moved with { AddedAt = game.AddedAt };
                 continue;
+            }
 
             found[path] = game with { IsMissing = true };
         }
@@ -149,6 +155,7 @@ public class GameLibrary(LibraryDatabase database)
             FileSize = entry.FileSize,
             ModifiedAt = entry.ModifiedAt,
             IsMissing = entry.IsMissing,
+            AddedAt = entry.AddedAt,
         }));
         db.SaveChanges();
 

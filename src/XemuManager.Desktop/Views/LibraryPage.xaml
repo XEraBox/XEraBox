@@ -64,16 +64,35 @@
             <!-- ۲. فیلترها -->
             <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
 
-                <HorizontalStackLayout Spacing="8">
-                    <Button Text="{Binding AllText}" Style="{StaticResource ChipActive}" />
-                    <Button Text="Favorites" Style="{StaticResource Chip}" />
-                    <Button Text="Recently played" Style="{StaticResource Chip}" />
-                    <Button Text="Needs attention" Style="{StaticResource Chip}" TextColor="{DynamicResource XWarning}" />
+                <!-- دکمه‌ها از روی لیست Filters ساخته می‌شن -->
+                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Filters}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FilterChip">
+                            <Button Text="{Binding Text}"
+                                    CommandParameter="{Binding .}"
+                                    Command="{Binding SetFilterCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource Chip}">
+                                        <Style.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsWarning}" Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource XWarning}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsActive}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{DynamicResource XAccentSoft}" />
+                                                <Setter Property="TextColor" Value="{DynamicResource XAccentText}" />
+                                                <Setter Property="BorderColor" Value="{DynamicResource XAccentText}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
                 </HorizontalStackLayout>
 
                 <Label Grid.Column="1" Text="Sort by" Style="{StaticResource Muted}" />
 
-                <Picker Grid.Column="2" WidthRequest="170" TextColor="{DynamicResource XText}" SelectedIndex="0">
+                <Picker Grid.Column="2" WidthRequest="170" TextColor="{DynamicResource XText}" SelectedIndex="{Binding SortIndex}">
                     <Picker.ItemsSource>
                         <x:Array Type="{x:Type x:String}">
                             <x:String>Title A to Z</x:String>
@@ -90,7 +109,7 @@
 
                 <!-- وقتی هیچ بازی‌ای نیست -->
                 <CollectionView.EmptyView>
-                    <Label Text="No games to show. Click “+ Add games” to pick ISO files, or add a folder in Settings."
+                    <Label Text="{Binding EmptyText, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}"
                            Style="{StaticResource Muted}"
                            HorizontalOptions="Center"
                            VerticalOptions="Center" />
@@ -116,12 +135,12 @@
                             </VerticalStackLayout.GestureRecognizers>
 
                             <!-- جلد -->
-                            <Border HeightRequest="170"
+                            <Border HeightRequest="230"
                                     BackgroundColor="{Binding Cover}"
                                     Opacity="{Binding CoverOpacity}"
                                     StrokeThickness="3"
                                     StrokeShape="RoundRectangle 10"
-                                    Padding="12">
+                                    Padding="0">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="Stroke" Value="Transparent" />
@@ -132,11 +151,18 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <Grid RowDefinitions="Auto,*,Auto">
-                                    <Label Text="{Binding Region}"
-                                           FontSize="11" FontAttributes="Bold" TextColor="White" />
-                                    <Label Grid.Row="2" Text="{Binding ShortName}"
-                                           FontSize="16" FontAttributes="Bold" TextColor="White" />
+                                <Grid>
+                                    <!-- جلد رنگی، برای وقتی عکس نداریم -->
+                                    <Grid RowDefinitions="Auto,*,Auto" Padding="12">
+                                        <Label Text="{Binding Region}"
+                                               FontSize="11" FontAttributes="Bold" TextColor="White" />
+                                        <Label Grid.Row="2" Text="{Binding ShortName}"
+                                               FontSize="16" FontAttributes="Bold" TextColor="White" />
+                                    </Grid>
+                                    <!-- عکس کاور، روی جلد رنگی -->
+                                    <Image Source="{Binding CoverImage}"
+                                           IsVisible="{Binding HasCover}"
+                                           Aspect="AspectFill" />
                                 </Grid>
                             </Border>
 
@@ -172,7 +198,15 @@
             <Border IsVisible="{Binding HasSelection}" Grid.Row="3" Style="{StaticResource Panel}" Padding="16,12">
                 <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
 
-                    <BoxView Color="{Binding SelectedGame.Cover}" WidthRequest="32" HeightRequest="40" CornerRadius="6" />
+                    <!-- عکس کوچیک: کاور، و اگه نداشت همون رنگ جلد -->
+                    <Border BackgroundColor="{Binding SelectedGame.Cover}"
+                            WidthRequest="32" HeightRequest="44"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 6">
+                        <Image Source="{Binding SelectedGame.CoverImage}"
+                               IsVisible="{Binding SelectedGame.HasCover, FallbackValue=False}"
+                               Aspect="AspectFill" />
+                    </Border>
 
                     <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                         <Label Text="{Binding SelectedGame.Title}" Style="{StaticResource Body}" FontAttributes="Bold" />
