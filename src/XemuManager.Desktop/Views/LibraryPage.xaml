@@ -6,6 +6,7 @@
              xmlns:vm="clr-namespace:XemuManager.Desktop.ViewModels"
              x:Class="XemuManager.Desktop.Views.LibraryPage"
              x:DataType="vm:LibraryViewModel"
+             FlowDirection="{x:Static l:AppLanguage.Direction}"
              BackgroundColor="{DynamicResource XBackground}">
 
     <Grid ColumnDefinitions="232,*">
@@ -178,6 +179,7 @@
                                     Text="{l:Tr Library.RemoveFromLibrary}"
                                     Style="{StaticResource SecondaryButton}"
                                     FontSize="12"
+                                    Padding="4,0"
                                     CommandParameter="{Binding .}"
                                     Command="{Binding RemoveGameCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}" />
 

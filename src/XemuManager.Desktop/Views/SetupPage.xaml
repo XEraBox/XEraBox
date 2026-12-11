@@ -6,6 +6,7 @@
              xmlns:vm="clr-namespace:XemuManager.Desktop.ViewModels"
              x:Class="XemuManager.Desktop.Views.SetupPage"
              x:DataType="vm:SetupViewModel"
+             FlowDirection="{x:Static l:AppLanguage.Direction}"
              BackgroundColor="{DynamicResource XBackground}">
 
     <Grid ColumnDefinitions="232,*">

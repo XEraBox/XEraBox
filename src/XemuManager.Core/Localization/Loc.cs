@@ -25,8 +25,14 @@ public static class Loc
         Current = Languages.FirstOrDefault(l => l.Code.Equals(code, StringComparison.OrdinalIgnoreCase)) ?? English;
 
     /// <returns>The text in the current language, or in English if it isn't translated yet.</returns>
-    public static string T(string key) =>
-        Current.Texts.GetValueOrDefault(key) ?? English.Texts.GetValueOrDefault(key) ?? key;
+    public static string T(string key)
+    {
+        var text = Current.Texts.GetValueOrDefault(key) ?? English.Texts.GetValueOrDefault(key) ?? key;
+
+        // The invisible "right-to-left mark" keeps a sentence that starts with an English
+        // word, such as xemu, from being laid out left-to-right
+        return Current.IsRightToLeft ? "‏" + text : text;
+    }
 
     /// <summary>The same, for a text with {0}, {1} placeholders.</summary>
     public static string T(string key, params object?[] values) => string.Format(T(key), values);
