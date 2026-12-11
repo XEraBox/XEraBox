@@ -10,9 +10,10 @@ Versions follow [Semantic Versioning](https://semver.org). The order can change.
 - [x] Per-game settings
 - [x] Launch games and track play time
 - [x] License, README and website
-- [ ] Portable zip build, tested on a computer without .NET
+- [x] Portable zip build
+- [x] GitHub release (beta)
+- [ ] Tested on a computer without .NET
 - [ ] Version number set in the app
-- [ ] GitHub release
 
 ## 0.2.0 — Control while playing
 - [ ] "Now playing" bar: game name, running time, Pause / Resume, Restart, Stop
@@ -44,7 +45,6 @@ XemuManager.Desktop       XAML, theme and Platforms/ only
 - Move to `ViewModels`: all view models, `SettingSections`, `GamePlayer`
 - Put the MAUI calls they make behind interfaces: `IDialogs`, `INavigator`, `IFilePicker`, `IUiThread`, `IThemeService`; replace `Color` with a hex string
 - Move to `Core`: region names and the fallback title, adding single game files, user-facing download error messages
-- Remove duplicates: the `.iso` / `.xiso` extensions, reading the chosen system file, the data folder path, and `LibraryScanner` next to `GameLibrary`
 
 ### Control bar
 - Talk to xemu over QMP (`stop`, `cont`, `system_reset`, `quit`); `XemuLauncher` already takes a `qmpPort`
@@ -52,7 +52,7 @@ XemuManager.Desktop       XAML, theme and Platforms/ only
 - Disc swaps: `query-block` gives the current disc (`ide0-cd1`), the `DEVICE_TRAY_MOVED` event marks a change. Not verified yet
 
 ### Tests
-The test project is empty; Core needs unit tests.
+Run `dotnet test tests/XemuManager.Core.Tests`.
 
 ## Principles
 - Core has no UI dependency
