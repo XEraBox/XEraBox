@@ -71,7 +71,6 @@ public static class MauiProgram
 		services.AddTransient<UpdateCheck>();
 		services.AddTransient<GameDetailViewModel>();
 		services.AddTransient<GameDetailPage>();
-		services.AddTransient<MainPage>();
 
 		// یک دیتابیس برای کل برنامه
 		services.AddSingleton<LibraryDatabase>();
