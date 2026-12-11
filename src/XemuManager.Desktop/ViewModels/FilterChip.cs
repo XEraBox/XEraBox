@@ -1,12 +1,6 @@
-namespace XemuManager.Desktop.ViewModels;
+using XemuManager.Core.LibraryManager;
 
-public enum LibraryFilter
-{
-    All,
-    Favorites,
-    RecentlyPlayed,
-    NeedsAttention,
-}
+namespace XemuManager.Desktop.ViewModels;
 
 // یک دکمه فیلتر بالای لیست
 public record FilterChip(LibraryFilter Filter, string Text, bool IsActive)

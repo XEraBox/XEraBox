@@ -246,15 +246,11 @@ public partial class LibraryViewModel : ObservableObject
     // لیست رو با توجه به فیلتر، متن جستجو و مرتب‌سازی آماده می‌کنه
     private void ShowGames()
     {
-        var query = SearchText.Trim();
         var selectedPath = SelectedGame?.Game.FilePath;
 
-        var found = _all
-            .Where(card => Matches(card, _filter))
-            .Where(card => card.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
-                           || Path.GetFileName(card.Game.FilePath).Contains(query, StringComparison.OrdinalIgnoreCase)
-                           || card.Game.TitleId.Contains(query, StringComparison.OrdinalIgnoreCase));
-        Games = Sort(found).ToList();
+        // خود فیلتر و مرتب‌سازی توی Core هست (LibraryQuery) تا بشه تستش کرد.
+        // ترتیب LibrarySort همون ترتیب گزینه‌های Picker ـه
+        Games = LibraryQuery.Apply(_all, _filter, SearchText, (LibrarySort)Math.Max(SortIndex, 0));
 
         CountText = _all.Count == 1 ? "1 game" : $"{_all.Count} games";
         Filters =
@@ -272,22 +268,6 @@ public partial class LibraryViewModel : ObservableObject
     }
 
     private FilterChip Chip(LibraryFilter filter, string text) => new(filter, text, filter == _filter);
-
-    private static bool Matches(GameCard card, LibraryFilter filter) => filter switch
-    {
-        LibraryFilter.Favorites => card.IsFavorite,
-        LibraryFilter.RecentlyPlayed => card.LastPlayed is not null,
-        LibraryFilter.NeedsAttention => card.NeedsAttention,
-        _ => true,
-    };
-
-    // ترتیب گزینه‌ها همونیه که توی Picker نوشته شده
-    private IEnumerable<GameCard> Sort(IEnumerable<GameCard> cards) => SortIndex switch
-    {
-        1 => cards.OrderByDescending(card => card.LastPlayed).ThenBy(card => card.Title),
-        2 => cards.OrderByDescending(card => card.AddedAt).ThenBy(card => card.Title),
-        _ => cards.OrderBy(card => card.Title),
-    };
 
     private string EmptyMessage()
     {
