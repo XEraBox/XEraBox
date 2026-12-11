@@ -1,3 +1,4 @@
+using XemuManager.Core.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using XemuManager.Core.LibraryManager;
@@ -83,7 +84,12 @@ public partial class LibraryViewModel : ObservableObject
         }
     }
 
-    private string CurrentPaths() => string.Join("|", _folders.Load().Concat(_files.Load()));
+    // زبان هم جزوشه: اگه عوض شد، کارت‌ها باید دوباره ساخته بشن
+    private string CurrentPaths() =>
+        string.Join("|", _folders.Load().Concat(_files.Load()).Prepend(Loc.Current.Code));
+
+    public List<string> SortNames =>
+        [Loc.T("Library.SortTitle"), Loc.T("Library.SortPlayed"), Loc.T("Library.SortAdded")];
 
     // [ObservableProperty] یعنی: هر وقت مقدارش عوض شد، صفحه خبردار بشه
     [ObservableProperty] public partial string SearchText { get; set; } = "";
@@ -158,7 +164,7 @@ public partial class LibraryViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            await Dialogs.AlertAsync("Could not scan your folders", ex.Message);
+            await Dialogs.AlertAsync(Loc.T("Library.ScanFailed"), ex.Message);
         }
         finally
         {
@@ -177,7 +183,7 @@ public partial class LibraryViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            await Dialogs.AlertAsync("Could not remove the game", ex.Message);
+            await Dialogs.AlertAsync(Loc.T("Library.RemoveFailed"), ex.Message);
         }
     }
 
@@ -188,7 +194,7 @@ public partial class LibraryViewModel : ObservableObject
         {
             var options = new PickOptions
             {
-                PickerTitle = "Choose Xbox game files",
+                PickerTitle = Loc.T("Library.PickTitle"),
                 FileTypes = FileTypes.Of(GameLibrary.Extensions),
             };
 
@@ -205,12 +211,12 @@ public partial class LibraryViewModel : ObservableObject
 
             var skipped = picked.Count - added;
             if (skipped > 0)
-                await Dialogs.AlertAsync("Some files were skipped",
-                    $"{skipped} of {picked.Count} files are not Xbox game images.");
+                await Dialogs.AlertAsync(Loc.T("Library.SkippedTitle"),
+                    Loc.T("Library.SkippedMessage", skipped, picked.Count));
         }
         catch (Exception ex)
         {
-            await Dialogs.AlertAsync("Could not add the files", ex.Message);
+            await Dialogs.AlertAsync(Loc.T("Library.AddFailed"), ex.Message);
         }
     }
 
@@ -252,13 +258,13 @@ public partial class LibraryViewModel : ObservableObject
         // ترتیب LibrarySort همون ترتیب گزینه‌های Picker ـه
         Games = LibraryQuery.Apply(_all, _filter, SearchText, (LibrarySort)Math.Max(SortIndex, 0));
 
-        CountText = _all.Count == 1 ? "1 game" : $"{_all.Count} games";
+        CountText = _all.Count == 1 ? Loc.T("Library.OneGame") : Loc.T("Library.ManyGames", _all.Count);
         Filters =
         [
-            Chip(LibraryFilter.All, $"All {_all.Count}"),
-            Chip(LibraryFilter.Favorites, "Favorites"),
-            Chip(LibraryFilter.RecentlyPlayed, "Recently played"),
-            Chip(LibraryFilter.NeedsAttention, "Needs attention"),
+            Chip(LibraryFilter.All, Loc.T("Library.FilterAll", _all.Count)),
+            Chip(LibraryFilter.Favorites, Loc.T("Library.FilterFavorites")),
+            Chip(LibraryFilter.RecentlyPlayed, Loc.T("Library.FilterRecent")),
+            Chip(LibraryFilter.NeedsAttention, Loc.T("Library.FilterAttention")),
         ];
         EmptyText = EmptyMessage();
 
@@ -272,16 +278,16 @@ public partial class LibraryViewModel : ObservableObject
     private string EmptyMessage()
     {
         if (_all.Count == 0)
-            return "No games to show. Click “+ Add games” to pick ISO files, or add a folder in Settings.";
+            return Loc.T("Library.Empty");
         if (SearchText.Trim().Length > 0)
-            return "No games match your search.";
+            return Loc.T("Library.NoMatch");
 
         return _filter switch
         {
-            LibraryFilter.Favorites => "No favorites yet. Open a game and click the star.",
-            LibraryFilter.RecentlyPlayed => "You haven't played any game yet.",
-            LibraryFilter.NeedsAttention => "All your games are fine.",
-            _ => "No games to show.",
+            LibraryFilter.Favorites => Loc.T("Library.NoFavorites"),
+            LibraryFilter.RecentlyPlayed => Loc.T("Library.NoRecent"),
+            LibraryFilter.NeedsAttention => Loc.T("Library.AllFine"),
+            _ => Loc.T("Library.NoGames"),
         };
     }
 }

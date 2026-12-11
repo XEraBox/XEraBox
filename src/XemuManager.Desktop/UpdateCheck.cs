@@ -1,3 +1,4 @@
+using XemuManager.Core.Localization;
 using XemuManager.Core.Xemu;
 
 namespace XemuManager.Desktop;
@@ -28,8 +29,8 @@ public class UpdateCheck(XemuInstaller installer)
             if (latest == installed)
                 return;
 
-            if (await Shell.Current.DisplayAlertAsync($"xemu {latest} is available",
-                    $"You have {installed}.", "Open Emulator page", "Later"))
+            if (await Shell.Current.DisplayAlertAsync(Loc.T("Update.Title", latest),
+                    Loc.T("Update.Message", installed), Loc.T("Update.Open"), Loc.T("Update.Later")))
                 await Shell.Current.GoToAsync("//EmulatorPage");
         }
         catch (Exception ex)

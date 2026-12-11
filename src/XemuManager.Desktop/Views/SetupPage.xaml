@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:XemuManager.Desktop"
              xmlns:controls="clr-namespace:XemuManager.Desktop.Views.Controls"
              xmlns:vm="clr-namespace:XemuManager.Desktop.ViewModels"
              x:Class="XemuManager.Desktop.Views.SetupPage"
@@ -15,7 +16,7 @@
             <VerticalStackLayout Padding="32,24" Spacing="16">
 
                 <VerticalStackLayout Spacing="4">
-                    <Label Text="System files" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource XText}" />
+                    <Label Text="{l:Tr Nav.SystemFiles}" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource XText}" />
                     <Label Text="{Binding Summary}" Style="{StaticResource Muted}" />
                 </VerticalStackLayout>
 
@@ -58,7 +59,7 @@
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                         <Label Text="{Binding PathText}" Style="{StaticResource Body}" LineBreakMode="MiddleTruncation" />
                                         <Button Grid.Column="1"
-                                                Text="Choose file"
+                                                Text="{l:Tr Setup.ChooseFile}"
                                                 Style="{StaticResource SecondaryButton}"
                                                 CommandParameter="{Binding .}"
                                                 Command="{Binding ChooseCommand, Source={RelativeSource AncestorType={x:Type vm:SetupViewModel}}, x:DataType=vm:SetupViewModel}" />
@@ -72,7 +73,7 @@
                 <Border Style="{StaticResource Panel}"
                         BackgroundColor="{DynamicResource XNotice}"
                         Stroke="{DynamicResource XNoticeLine}">
-                    <Label Text="Xemu Manager doesn't include or download these files. Use files dumped from your own console. The EEPROM is created by xemu automatically."
+                    <Label Text="{l:Tr Setup.Notice}"
                            Style="{StaticResource Body}" />
                 </Border>
 

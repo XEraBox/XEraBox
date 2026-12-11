@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:XemuManager.Desktop"
              xmlns:controls="clr-namespace:XemuManager.Desktop.Views.Controls"
              xmlns:views="clr-namespace:XemuManager.Desktop.Views"
              xmlns:vm="clr-namespace:XemuManager.Desktop.ViewModels"
@@ -70,7 +71,7 @@
         <ScrollView Grid.Column="1">
             <VerticalStackLayout Padding="32,20" Spacing="24">
 
-                <Button Text="‹ Library"
+                <Button Text="{l:Tr Detail.Back}"
                         Command="{Binding BackCommand}"
                         Style="{StaticResource Chip}"
                         HorizontalOptions="Start" />
@@ -93,8 +94,8 @@
                                        Aspect="AspectFill" />
                             </Grid>
                         </Border>
-                        <Button Text="Change cover" Command="{Binding ChangeCoverCommand}" Style="{StaticResource SecondaryButton}" />
-                        <Button Text="Use default cover"
+                        <Button Text="{l:Tr Detail.ChangeCover}" Command="{Binding ChangeCoverCommand}" Style="{StaticResource SecondaryButton}" />
+                        <Button Text="{l:Tr Detail.DefaultCover}"
                                 IsVisible="{Binding HasCustomCover}"
                                 Command="{Binding ResetCoverCommand}"
                                 Style="{StaticResource SecondaryButton}" />
@@ -114,27 +115,27 @@
                         <Label Text="{Binding Game.Game.FilePath}" Style="{StaticResource Muted}" LineBreakMode="MiddleTruncation" />
 
                         <HorizontalStackLayout Spacing="12">
-                            <Button Text="▶ Play" Command="{Binding PlayCommand}" Style="{StaticResource PrimaryButton}" WidthRequest="120" />
-                            <Button Text="Show file" Command="{Binding ShowFileCommand}" Style="{StaticResource SecondaryButton}" />
-                            <Button Text="Remove" Command="{Binding RemoveCommand}" Style="{StaticResource SecondaryButton}" TextColor="{DynamicResource XDanger}" />
+                            <Button Text="{l:Tr Library.Play}" Command="{Binding PlayCommand}" Style="{StaticResource PrimaryButton}" WidthRequest="120" />
+                            <Button Text="{l:Tr Detail.ShowFile}" Command="{Binding ShowFileCommand}" Style="{StaticResource SecondaryButton}" />
+                            <Button Text="{l:Tr Common.Remove}" Command="{Binding RemoveCommand}" Style="{StaticResource SecondaryButton}" TextColor="{DynamicResource XDanger}" />
                         </HorizontalStackLayout>
 
                         <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
                             <Border Style="{StaticResource Stat}">
                                 <VerticalStackLayout Spacing="4">
-                                    <Label Text="Play time" Style="{StaticResource Muted}" FontSize="12" />
+                                    <Label Text="{l:Tr Detail.PlayTime}" Style="{StaticResource Muted}" FontSize="12" />
                                     <Label Text="{Binding PlayTimeText}" Style="{StaticResource StatValue}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Column="1" Style="{StaticResource Stat}">
                                 <VerticalStackLayout Spacing="4">
-                                    <Label Text="Last played" Style="{StaticResource Muted}" FontSize="12" />
+                                    <Label Text="{l:Tr Detail.LastPlayed}" Style="{StaticResource Muted}" FontSize="12" />
                                     <Label Text="{Binding LastPlayedText}" Style="{StaticResource StatValue}" />
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Column="2" Style="{StaticResource Stat}">
                                 <VerticalStackLayout Spacing="4">
-                                    <Label Text="File size" Style="{StaticResource Muted}" FontSize="12" />
+                                    <Label Text="{l:Tr Detail.FileSize}" Style="{StaticResource Muted}" FontSize="12" />
                                     <Label Text="{Binding Game.Info}" Style="{StaticResource StatValue}" />
                                 </VerticalStackLayout>
                             </Border>
@@ -153,8 +154,8 @@
                 <Border Style="{StaticResource Panel}">
                     <Grid ColumnDefinitions="*,Auto">
                         <VerticalStackLayout Spacing="2">
-                            <Label Text="Use global settings" Style="{StaticResource Body}" FontAttributes="Bold" />
-                            <Label Text="Turn this off to change settings for this game only." Style="{StaticResource Muted}" />
+                            <Label Text="{l:Tr Detail.UseGlobal}" Style="{StaticResource Body}" FontAttributes="Bold" />
+                            <Label Text="{l:Tr Detail.UseGlobalHint}" Style="{StaticResource Muted}" />
                         </VerticalStackLayout>
                         <Switch Grid.Column="1" Style="{StaticResource Toggle}" IsToggled="{Binding UseGlobal}" />
                     </Grid>
@@ -180,7 +181,7 @@
 
                 <!-- ۴. دکمه‌های پایین -->
                 <HorizontalStackLayout Spacing="12" HorizontalOptions="End">
-                    <Button Text="Reset to global" Command="{Binding ResetCommand}" Style="{StaticResource SecondaryButton}" />
+                    <Button Text="{l:Tr Detail.Reset}" Command="{Binding ResetCommand}" Style="{StaticResource SecondaryButton}" />
                     <Button Text="{Binding SaveText}" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" />
                 </HorizontalStackLayout>
 

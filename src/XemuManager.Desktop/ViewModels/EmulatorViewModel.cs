@@ -1,3 +1,4 @@
+using XemuManager.Core.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using XemuManager.Core.DownloadManager.Exceptions;
@@ -16,7 +17,7 @@ public partial class EmulatorViewModel(XemuInstaller installer, IFolderOpener fo
 
     [ObservableProperty] public partial string VersionText { get; set; } = "";
     [ObservableProperty] public partial string LatestText { get; set; } = "";
-    [ObservableProperty] public partial string InstallText { get; set; } = "Install xemu";
+    [ObservableProperty] public partial string InstallText { get; set; } = "";
     [ObservableProperty] public partial bool IsInstalled { get; set; }
     [ObservableProperty] public partial bool IsDownloading { get; set; }
     [ObservableProperty] public partial double Progress { get; set; }
@@ -33,7 +34,7 @@ public partial class EmulatorViewModel(XemuInstaller installer, IFolderOpener fo
         if (_latest is not null)
             return;
 
-        LatestText = "Checking for the latest version…";
+        LatestText = Loc.T("Emulator.Checking");
         try
         {
             _latest = await installer.LatestVersionAsync();
@@ -41,7 +42,7 @@ public partial class EmulatorViewModel(XemuInstaller installer, IFolderOpener fo
         }
         catch (Exception ex)
         {
-            LatestText = $"Couldn't check for updates: {Explain(ex)}";
+            LatestText = Loc.T("Emulator.CheckFailed", Explain(ex));
         }
     }
 
@@ -50,13 +51,13 @@ public partial class EmulatorViewModel(XemuInstaller installer, IFolderOpener fo
         var installed = installer.InstalledVersion();
 
         IsInstalled = installed is not null;
-        VersionText = installed is null ? "xemu is not installed" : $"xemu {installed}";
-        InstallText = installed is null ? "Install xemu"
-            : _latest is not null && _latest != installed ? "Update"
-            : "Reinstall";
+        VersionText = installed is null ? Loc.T("Emulator.NotInstalled") : $"xemu {installed}";
+        InstallText = installed is null ? Loc.T("Emulator.Install")
+            : _latest is not null && _latest != installed ? Loc.T("Emulator.Update")
+            : Loc.T("Emulator.Reinstall");
 
         if (_latest is not null)
-            LatestText = _latest == installed ? "You have the latest version." : $"Latest version: {_latest}";
+            LatestText = _latest == installed ? Loc.T("Emulator.UpToDate") : Loc.T("Emulator.Latest", _latest);
     }
 
     // دکمه Cancel همون توکنی که InstallAsync گرفته رو لغو می‌کنه
@@ -68,7 +69,7 @@ public partial class EmulatorViewModel(XemuInstaller installer, IFolderOpener fo
     {
         IsDownloading = true;
         Progress = 0;
-        ProgressText = "Connecting to GitHub…";
+        ProgressText = Loc.T("Emulator.Connecting");
 
         try
         {
@@ -80,7 +81,7 @@ public partial class EmulatorViewModel(XemuInstaller installer, IFolderOpener fo
         }
         catch (Exception ex)
         {
-            await Dialogs.AlertAsync("xemu was not installed", Explain(ex));
+            await Dialogs.AlertAsync(Loc.T("Emulator.InstallFailed"), Explain(ex));
         }
         finally
         {
@@ -96,12 +97,12 @@ public partial class EmulatorViewModel(XemuInstaller installer, IFolderOpener fo
         {
             Progress = (double)p.Received / total;
             ProgressText = p.Received == total
-                ? "Unpacking…"
-                : $"Downloading {p.Received / MB:0.0} of {total / MB:0.0} MB";
+                ? Loc.T("Emulator.Unpacking")
+                : Loc.T("Emulator.DownloadingOf", p.Received / MB, total / MB);
         }
         else
         {
-            ProgressText = $"Downloading {p.Received / MB:0.0} MB";
+            ProgressText = Loc.T("Emulator.Downloading", p.Received / MB);
         }
     }
 
@@ -112,12 +113,12 @@ public partial class EmulatorViewModel(XemuInstaller installer, IFolderOpener fo
     private static string Explain(Exception ex) => ex switch
     {
         DownloadException { Error: DownloadError.NoConnection or DownloadError.ServerUnreachable } =>
-            "GitHub can't be reached. Check your internet connection.",
+            Loc.T("Emulator.NoConnection"),
         DownloadException { Error: DownloadError.RateLimited or DownloadError.AccessDenied } =>
-            "GitHub is limiting requests right now. Try again later.",
+            Loc.T("Emulator.RateLimited"),
         DownloadException { Error: DownloadError.IncompleteFile } =>
-            "The download stopped before it finished. Try again.",
-        IOException => $"A file couldn't be written. Close xemu if it's running. ({ex.Message})",
+            Loc.T("Emulator.Incomplete"),
+        IOException => Loc.T("Emulator.WriteFailed", ex.Message),
         _ => ex.Message,
     };
 }

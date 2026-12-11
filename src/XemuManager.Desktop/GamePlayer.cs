@@ -1,3 +1,4 @@
+using XemuManager.Core.Localization;
 using XemuManager.Core.LibraryManager;
 using XemuManager.Core.Xemu;
 
@@ -19,12 +20,12 @@ public class GamePlayer(GameRunner runner, XemuInstaller installer, XemuConfig c
             var exit = runner.Start(game);
 
             if (await Task.WhenAny(exit, Task.Delay(StartupTime)) == exit && await exit != 0)
-                await Dialogs.AlertAsync("xemu closed right after starting",
-                    $"Check the files on the System files page. (exit code {await exit})");
+                await Dialogs.AlertAsync(Loc.T("Play.ClosedTitle"),
+                    Loc.T("Play.ClosedMessage", await exit));
         }
         catch (Exception ex)
         {
-            await Dialogs.AlertAsync("Could not start the game", ex.Message);
+            await Dialogs.AlertAsync(Loc.T("Play.Failed"), ex.Message);
         }
     }
 
@@ -32,22 +33,22 @@ public class GamePlayer(GameRunner runner, XemuInstaller installer, XemuConfig c
     private async Task<bool> CanStartAsync(XboxMetaData game)
     {
         if (runner.IsRunning)
-            return await RefuseAsync("A game is already running", "Close xemu first.");
+            return await RefuseAsync(Loc.T("Play.RunningTitle"), Loc.T("Play.RunningMessage"));
 
         if (!File.Exists(game.FilePath))
-            return await RefuseAsync("Game not found", $"The file is no longer there:\n{game.FilePath}");
+            return await RefuseAsync(Loc.T("Play.NotFoundTitle"), Loc.T("Play.NotFoundMessage", game.FilePath));
 
         if (installer.InstalledVersion() is null)
-            return await RefuseAsync("xemu is not installed", "Install it from the Emulator page first.");
+            return await RefuseAsync(Loc.T("Emulator.NotInstalled"), Loc.T("Play.InstallFirst"));
 
         // xemu فقط فرمت XISO رو اجرا می‌کنه
-        if (game.ImageType != ImageType.Xiso && !await AskAsync("This disc image may not start",
-                "It's a Redump image, and xemu only runs the XISO format. You can convert it with the extract-xiso tool."))
+        if (game.ImageType != ImageType.Xiso && !await AskAsync(Loc.T("Play.RedumpTitle"),
+                Loc.T("Play.RedumpMessage")))
             return false;
 
         var missing = config.MissingSystemFiles();
-        return missing.Count == 0 || await AskAsync("System files are missing",
-            $"The game can't start without: {string.Join(", ", missing)}.\nAdd them on the System files page.");
+        return missing.Count == 0 || await AskAsync(Loc.T("Play.MissingTitle"),
+            Loc.T("Play.MissingMessage", string.Join(", ", missing)));
     }
 
     private static async Task<bool> RefuseAsync(string title, string message)
@@ -57,5 +58,5 @@ public class GamePlayer(GameRunner runner, XemuInstaller installer, XemuConfig c
     }
 
     private static Task<bool> AskAsync(string title, string message) =>
-        Shell.Current.DisplayAlertAsync(title, message, "Start anyway", "Cancel");
+        Shell.Current.DisplayAlertAsync(title, message, Loc.T("Play.StartAnyway"), Loc.T("Common.Cancel"));
 }

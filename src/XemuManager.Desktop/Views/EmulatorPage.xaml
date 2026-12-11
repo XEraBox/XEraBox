@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:XemuManager.Desktop"
              xmlns:controls="clr-namespace:XemuManager.Desktop.Views.Controls"
              xmlns:vm="clr-namespace:XemuManager.Desktop.ViewModels"
              x:Class="XemuManager.Desktop.Views.EmulatorPage"
@@ -16,8 +17,8 @@
 
                 <!-- ۱. عنوان -->
                 <VerticalStackLayout Spacing="4">
-                    <Label Text="Emulator" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource XText}" />
-                    <Label Text="Download and update xemu from its official GitHub releases."
+                    <Label Text="{l:Tr Nav.Emulator}" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource XText}" />
+                    <Label Text="{l:Tr Emulator.Subtitle}"
                            Style="{StaticResource Muted}" />
                 </VerticalStackLayout>
 
@@ -32,7 +33,7 @@
                             </VerticalStackLayout>
                             <Button IsVisible="{Binding IsInstalled}"
                                     Grid.Column="1"
-                                    Text="Open folder"
+                                    Text="{l:Tr Emulator.OpenFolder}"
                                     Style="{StaticResource SecondaryButton}"
                                     Command="{Binding OpenFolderCommand}" />
                             <Button Text="{Binding InstallText}"
@@ -48,7 +49,7 @@
                                 <Label Text="{Binding ProgressText}" Style="{StaticResource Muted}" FontSize="12" />
                             </VerticalStackLayout>
                             <Button Grid.Column="1"
-                                    Text="Cancel"
+                                    Text="{l:Tr Common.Cancel}"
                                     Style="{StaticResource SecondaryButton}"
                                     Command="{Binding CancelInstallCommand}" />
                         </Grid>
@@ -59,7 +60,7 @@
                 <!-- ۳. محل نصب -->
                 <Border Style="{StaticResource Panel}">
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Install location" Style="{StaticResource Heading}" />
+                        <Label Text="{l:Tr Emulator.InstallLocation}" Style="{StaticResource Heading}" />
                         <Label Text="{Binding InstallDirectory}" Style="{StaticResource Muted}" />
                     </VerticalStackLayout>
                 </Border>

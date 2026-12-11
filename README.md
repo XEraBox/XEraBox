@@ -43,6 +43,10 @@ xemu is a great emulator, but it has no game library: you pick a disc image thro
 3. In **Library**, click **+ Add games**, or add a games folder in **Settings**.
 4. Select a game and press **Play**. Double-click a game for its settings.
 
+## Languages
+
+English and فارسی. Want yours? It's a single text file: see [Translating Xemu Manager](docs/TRANSLATING.md).
+
 ## Building from source
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).

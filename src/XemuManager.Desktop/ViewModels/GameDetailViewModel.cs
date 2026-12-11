@@ -1,3 +1,4 @@
+using XemuManager.Core.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using XemuManager.Core.Data;
@@ -21,7 +22,7 @@ public partial class GameDetailViewModel(
     [ObservableProperty] public partial string PlayTimeText { get; set; } = "";
     [ObservableProperty] public partial string LastPlayedText { get; set; } = "";
     [ObservableProperty] public partial string FavoriteText { get; set; } = "☆";
-    [ObservableProperty] public partial string SaveText { get; set; } = "Save changes";
+    [ObservableProperty] public partial string SaveText { get; set; } = Loc.T("Detail.Save");
     [ObservableProperty] public partial bool HasCustomCover { get; set; }
 
     [ObservableProperty]
@@ -42,7 +43,7 @@ public partial class GameDetailViewModel(
         Game = game;
         _profile = profiles.Load(GameProfileStore.KeyOf(game.Game));
         UseGlobal = _profile.UseGlobal;
-        SaveText = "Save changes";
+        SaveText = Loc.T("Detail.Save");
         HasCustomCover = covers.HasCustom(game.Game.TitleId);
         ShowSettings(GameProfileStore.SettingsOf(_profile) ?? ReadGlobal());
         ShowStats();
@@ -75,10 +76,10 @@ public partial class GameDetailViewModel(
 
         var saved = profiles.Load(_profile.Key);
         var time = TimeSpan.FromSeconds(saved.PlayedSeconds);
-        PlayTimeText = time.TotalHours >= 1 ? $"{time.TotalHours:0.#} h" : $"{time.Minutes} min";
+        PlayTimeText = time.TotalHours >= 1 ? Loc.T("Detail.Hours", time.TotalHours) : Loc.T("Detail.Minutes", time.Minutes);
         LastPlayedText = saved.LastPlayedUtc is { } played
             ? DateTime.SpecifyKind(played, DateTimeKind.Utc).ToLocalTime().ToString("d MMM yyyy")
-            : "Never";
+            : Loc.T("Detail.Never");
         FavoriteText = saved.IsFavorite ? "★" : "☆";
     }
 
@@ -93,7 +94,7 @@ public partial class GameDetailViewModel(
         latest.UseGlobal = UseGlobal;
         latest.SettingsJson = GameProfileStore.ToJson(_settings);
         profiles.Save(latest);
-        SaveText = "✓ Saved";
+        SaveText = Loc.T("Detail.Saved");
     }
 
     [RelayCommand]
@@ -138,7 +139,7 @@ public partial class GameDetailViewModel(
         {
             var file = await FilePicker.Default.PickAsync(new PickOptions
             {
-                PickerTitle = "Choose a cover picture",
+                PickerTitle = Loc.T("Detail.PickCover"),
                 FileTypes = FileTypes.Of(".jpg", ".jpeg", ".png"),
             });
             if (file is null)
@@ -150,7 +151,7 @@ public partial class GameDetailViewModel(
         }
         catch (Exception ex)
         {
-            await Dialogs.AlertAsync("Could not use this picture", ex.Message);
+            await Dialogs.AlertAsync(Loc.T("Detail.CoverFailed"), ex.Message);
         }
     }
 
@@ -171,7 +172,7 @@ public partial class GameDetailViewModel(
         catch (Exception ex)
         {
             Game.CoverImage = covers.Find(Game.Game.TitleId);
-            await Dialogs.AlertAsync("Could not change the cover", ex.Message);
+            await Dialogs.AlertAsync(Loc.T("Detail.CoverResetFailed"), ex.Message);
         }
     }
 
@@ -181,7 +182,7 @@ public partial class GameDetailViewModel(
         if (Path.GetDirectoryName(Game?.Game.FilePath) is { } folder && Directory.Exists(folder))
             await folders.OpenAsync(folder);
         else
-            await Dialogs.AlertAsync("Folder not found", "The game's folder is no longer there.");
+            await Dialogs.AlertAsync(Loc.T("Detail.NoFolderTitle"), Loc.T("Detail.NoFolderMessage"));
     }
 
     // فقط از لیست برمی‌داره؛ فایل بازی پاک نمی‌شه
@@ -194,8 +195,8 @@ public partial class GameDetailViewModel(
         var path = Game.Game.FilePath;
         if (File.Exists(path) && library.IsInFolder(path))
         {
-            await Dialogs.AlertAsync("This game is in one of your game folders",
-                "It would show up again on the next scan. Move the file, or remove the folder in Settings.");
+            await Dialogs.AlertAsync(Loc.T("Detail.InFolderTitle"),
+                Loc.T("Detail.InFolderMessage"));
             return;
         }
 
@@ -206,7 +207,7 @@ public partial class GameDetailViewModel(
         }
         catch (Exception ex)
         {
-            await Dialogs.AlertAsync("Could not remove the game", ex.Message);
+            await Dialogs.AlertAsync(Loc.T("Library.RemoveFailed"), ex.Message);
         }
     }
 

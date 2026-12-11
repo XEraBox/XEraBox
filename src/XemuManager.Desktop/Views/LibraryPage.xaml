@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:XemuManager.Desktop"
              xmlns:controls="clr-namespace:XemuManager.Desktop.Views.Controls"
              xmlns:vm="clr-namespace:XemuManager.Desktop.ViewModels"
              x:Class="XemuManager.Desktop.Views.LibraryPage"
@@ -25,7 +26,7 @@
 
                 <!-- عنوان و تعداد -->
                 <HorizontalStackLayout Grid.Column="0" Spacing="10" VerticalOptions="Center">
-                    <Label Text="Library"
+                    <Label Text="{l:Tr Nav.Library}"
                            FontSize="24" FontAttributes="Bold"
                            TextColor="{DynamicResource XText}" />
                     <Label Text="{Binding CountText}" Style="{StaticResource Muted}" />
@@ -37,7 +38,7 @@
                         HeightRequest="40"
                         Padding="12,0">
                     <Entry Text="{Binding SearchText}"
-                           Placeholder="Search title, file name, or title ID"
+                           Placeholder="{l:Tr Library.Search}"
                            PlaceholderColor="{DynamicResource XTextMuted}"
                            TextColor="{DynamicResource XText}"
                            BackgroundColor="Transparent"
@@ -56,7 +57,7 @@
                 <!-- افزودن بازی -->
                 <Button Grid.Column="3"
                         Style="{StaticResource PrimaryButton}"
-                        Text="+ Add games"
+                        Text="{l:Tr Library.AddGames}"
                         Command="{Binding AddGamesCommand}" />
 
             </Grid>
@@ -90,17 +91,9 @@
                     </BindableLayout.ItemTemplate>
                 </HorizontalStackLayout>
 
-                <Label Grid.Column="1" Text="Sort by" Style="{StaticResource Muted}" />
+                <Label Grid.Column="1" Text="{l:Tr Library.SortBy}" Style="{StaticResource Muted}" />
 
-                <Picker Grid.Column="2" WidthRequest="170" TextColor="{DynamicResource XText}" SelectedIndex="{Binding SortIndex}">
-                    <Picker.ItemsSource>
-                        <x:Array Type="{x:Type x:String}">
-                            <x:String>Title A to Z</x:String>
-                            <x:String>Recently played</x:String>
-                            <x:String>Date added</x:String>
-                        </x:Array>
-                    </Picker.ItemsSource>
-                </Picker>
+                <Picker Grid.Column="2" WidthRequest="170" TextColor="{DynamicResource XText}" ItemsSource="{Binding SortNames}" SelectedIndex="{Binding SortIndex}" />
 
             </Grid>
 
@@ -182,7 +175,7 @@
 
                             <!-- فقط وقتی فایل بازی پیدا نمی‌شه -->
                             <Button IsVisible="{Binding IsMissing}"
-                                    Text="Remove from library"
+                                    Text="{l:Tr Library.RemoveFromLibrary}"
                                     Style="{StaticResource SecondaryButton}"
                                     FontSize="12"
                                     CommandParameter="{Binding .}"
@@ -213,8 +206,8 @@
                         <Label Text="{Binding SelectedGame.Summary}" Style="{StaticResource Muted}" FontSize="12" />
                     </VerticalStackLayout>
 
-                    <Button Grid.Column="2" Text="Details" Style="{StaticResource SecondaryButton}" Command="{Binding OpenDetailsCommand}" CommandParameter="{Binding SelectedGame}" />
-                    <Button Grid.Column="3" Text="▶ Play" Style="{StaticResource PrimaryButton}" Command="{Binding PlayCommand}" CommandParameter="{Binding SelectedGame}" />
+                    <Button Grid.Column="2" Text="{l:Tr Library.Details}" Style="{StaticResource SecondaryButton}" Command="{Binding OpenDetailsCommand}" CommandParameter="{Binding SelectedGame}" />
+                    <Button Grid.Column="3" Text="{l:Tr Library.Play}" Style="{StaticResource PrimaryButton}" Command="{Binding PlayCommand}" CommandParameter="{Binding SelectedGame}" />
 
                 </Grid>
             </Border>

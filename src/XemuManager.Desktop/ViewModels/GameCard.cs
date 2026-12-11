@@ -1,3 +1,4 @@
+using XemuManager.Core.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using XemuManager.Core.LibraryManager;
 
@@ -57,7 +58,7 @@ public partial class GameCard : ObservableObject, ILibraryItem
                 ? Path.GetFileNameWithoutExtension(game.FilePath)
                 : game.Title,
             Region = RegionName(game.Region),
-            Info = entry.IsMissing ? "Not found" : $"{gigabytes:0.0} GB",
+            Info = entry.IsMissing ? Loc.T("Library.NotFound") : $"{gigabytes:0.0} GB",
             Cover = Color.FromArgb(color),
             IsMissing = entry.IsMissing,
             AddedAt = entry.AddedAt,

@@ -14,11 +14,11 @@ namespace XemuManager.Core.Xemu;
 /// </summary>
 public class XemuConfig(IOptions<XemuOptions> options, LibraryDatabase database)
 {
-    private static readonly (string Kind, string Key, string Name)[] SystemFiles =
+    private static readonly (string Kind, string Key)[] SystemFiles =
     [
-        (SystemFile.BootRom, "sys.files.bootrom_path", "MCPX boot ROM"),
-        (SystemFile.Bios, "sys.files.flashrom_path", "Flash BIOS"),
-        (SystemFile.HardDisk, "sys.files.hdd_path", "Hard disk image"),
+        (SystemFile.BootRom, "sys.files.bootrom_path"),
+        (SystemFile.Bios, "sys.files.flashrom_path"),
+        (SystemFile.HardDisk, "sys.files.hdd_path"),
     ];
 
     /// <summary>The settings every game uses unless it has its own. Next to xemu.exe.</summary>
@@ -53,7 +53,7 @@ public class XemuConfig(IOptions<XemuOptions> options, LibraryDatabase database)
         var global = Load(GlobalPath);
         // The system files chosen in the app, and no first-run screen
         Set(global, "general.show_welcome", false);
-        foreach (var (kind, key, _) in SystemFiles)
+        foreach (var (kind, key) in SystemFiles)
             if (new PathStore(database, kind).First() is { } path)
                 Set(global, key, path);
         Save(GlobalPath, global);
@@ -81,7 +81,7 @@ public class XemuConfig(IOptions<XemuOptions> options, LibraryDatabase database)
                            ?? Get(global, file.Key) as string;
                 return string.IsNullOrEmpty(path) || !File.Exists(path);
             })
-            .Select(file => file.Name)
+            .Select(file => SystemFile.NameOf(file.Kind))
             .ToList();
     }
 

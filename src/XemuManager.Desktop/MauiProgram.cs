@@ -77,7 +77,8 @@ public static class MauiProgram
 		AddPlatformServices(services);
 
 		// هر صفحه و ViewModel خودش
-		services.AddTransient<LibraryViewModel>();
+		// کتابخانه یکی برای کل برنامه، تا با عوض شدن زبان دوباره به رویدادها وصل نشه
+		services.AddSingleton<LibraryViewModel>();
 		services.AddTransient<LibraryPage>();
 		services.AddTransient<EmulatorViewModel>();
 		services.AddTransient<EmulatorPage>();

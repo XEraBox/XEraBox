@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:XemuManager.Desktop"
              xmlns:controls="clr-namespace:XemuManager.Desktop.Views.Controls"
              xmlns:vm="clr-namespace:XemuManager.Desktop.ViewModels"
              x:Class="XemuManager.Desktop.Views.SettingsPage"
@@ -15,16 +16,16 @@
             <VerticalStackLayout Padding="32,24" Spacing="20">
 
                 <VerticalStackLayout Spacing="4">
-                    <Label Text="Settings" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource XText}" />
-                    <Label Text="Settings for Xemu Manager itself." Style="{StaticResource Muted}" />
+                    <Label Text="{l:Tr Nav.Settings}" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource XText}" />
+                    <Label Text="{l:Tr Settings.Subtitle}" Style="{StaticResource Muted}" />
                 </VerticalStackLayout>
 
                 <!-- پوشه‌های بازی -->
                 <Border Style="{StaticResource Panel}">
                     <VerticalStackLayout Spacing="14">
                         <VerticalStackLayout Spacing="2">
-                            <Label Text="Game folders" Style="{StaticResource Heading}" />
-                            <Label Text="Every Xbox game in these folders shows up in your library. You can add as many as you like." Style="{StaticResource Muted}" />
+                            <Label Text="{l:Tr Settings.Folders}" Style="{StaticResource Heading}" />
+                            <Label Text="{l:Tr Settings.FoldersHint}" Style="{StaticResource Muted}" />
                         </VerticalStackLayout>
 
                         <!-- برای هر مسیر توی لیست، یک سطر ساخته می‌شه -->
@@ -34,7 +35,7 @@
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                         <Label Text="{Binding .}" Style="{StaticResource Body}" LineBreakMode="MiddleTruncation" />
                                         <Button Grid.Column="1"
-                                                Text="Remove"
+                                                Text="{l:Tr Common.Remove}"
                                                 Style="{StaticResource SecondaryButton}"
                                                 TextColor="{DynamicResource XDanger}"
                                                 CommandParameter="{Binding .}"
@@ -44,7 +45,7 @@
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
 
-                        <Button Text="+ Add folder"
+                        <Button Text="{l:Tr Settings.AddFolder}"
                                 Style="{StaticResource SecondaryButton}"
                                 HorizontalOptions="Start"
                                 Command="{Binding AddFolderCommand}" />
@@ -55,8 +56,8 @@
                 <Border Style="{StaticResource Panel}">
                     <VerticalStackLayout Spacing="14">
                         <VerticalStackLayout Spacing="2">
-                            <Label Text="Single game files" Style="{StaticResource Heading}" />
-                            <Label Text="Files you added with “+ Add games” in the library." Style="{StaticResource Muted}" />
+                            <Label Text="{l:Tr Settings.Files}" Style="{StaticResource Heading}" />
+                            <Label Text="{l:Tr Settings.FilesHint}" Style="{StaticResource Muted}" />
                         </VerticalStackLayout>
 
                         <!-- برای هر مسیر توی لیست، یک سطر ساخته می‌شه -->
@@ -66,7 +67,7 @@
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                         <Label Text="{Binding .}" Style="{StaticResource Body}" LineBreakMode="MiddleTruncation" />
                                         <Button Grid.Column="1"
-                                                Text="Remove"
+                                                Text="{l:Tr Common.Remove}"
                                                 Style="{StaticResource SecondaryButton}"
                                                 TextColor="{DynamicResource XDanger}"
                                                 CommandParameter="{Binding .}"
@@ -81,21 +82,17 @@
                 <!-- ظاهر و رفتار -->
                 <Border Style="{StaticResource Panel}">
                     <VerticalStackLayout Spacing="16">
-                        <Label Text="General" Style="{StaticResource Heading}" />
+                        <Label Text="{l:Tr Settings.General}" Style="{StaticResource Heading}" />
                         <Grid ColumnDefinitions="*,260">
-                            <Label Text="Theme" Style="{StaticResource Body}" />
-                            <Picker Grid.Column="1" TextColor="{DynamicResource XText}" SelectedIndex="{Binding ThemeIndex}">
-                                <Picker.ItemsSource>
-                                    <x:Array Type="{x:Type x:String}">
-                                        <x:String>Dark</x:String>
-                                        <x:String>Light</x:String>
-                                        <x:String>System</x:String>
-                                    </x:Array>
-                                </Picker.ItemsSource>
-                            </Picker>
+                            <Label Text="{l:Tr Settings.Language}" Style="{StaticResource Body}" />
+                            <Picker Grid.Column="1" TextColor="{DynamicResource XText}" ItemsSource="{Binding LanguageNames}" SelectedIndex="{Binding LanguageIndex}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,260">
+                            <Label Text="{l:Tr Settings.Theme}" Style="{StaticResource Body}" />
+                            <Picker Grid.Column="1" TextColor="{DynamicResource XText}" ItemsSource="{Binding ThemeNames}" SelectedIndex="{Binding ThemeIndex}" />
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Check for xemu updates on start" Style="{StaticResource Body}" />
+                            <Label Text="{l:Tr Settings.CheckUpdates}" Style="{StaticResource Body}" />
                             <Switch Grid.Column="1" Style="{StaticResource Toggle}" IsToggled="{Binding CheckUpdates}" />
                         </Grid>
                     </VerticalStackLayout>

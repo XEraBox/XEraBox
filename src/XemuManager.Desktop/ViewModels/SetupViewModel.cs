@@ -1,3 +1,4 @@
+using XemuManager.Core.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using XemuManager.Core.LibraryManager;
@@ -9,12 +10,9 @@ public partial class SetupViewModel(LibraryDatabase database) : ObservableObject
 {
     public List<SystemFileItem> Items { get; } =
     [
-        new(SystemFile.BootRom, "MCPX boot ROM",
-            "The small startup file that runs first. 512 bytes.", [".bin", ".rom"]),
-        new(SystemFile.Bios, "Flash BIOS",
-            "The system software the console starts from. 256 KB to 1 MB.", [".bin", ".rom"]),
-        new(SystemFile.HardDisk, "Hard disk image",
-            "Stands in for the console's hard drive (.qcow2). Saves live here.", [".qcow2", ".img"]),
+        new(SystemFile.BootRom, Loc.T("Setup.BootRom"), Loc.T("Setup.BootRomHint"), [".bin", ".rom"]),
+        new(SystemFile.Bios, Loc.T("Setup.Bios"), Loc.T("Setup.BiosHint"), [".bin", ".rom"]),
+        new(SystemFile.HardDisk, Loc.T("Setup.HardDisk"), Loc.T("Setup.HardDiskHint"), [".qcow2", ".img"]),
     ];
 
     [ObservableProperty] public partial string Summary { get; set; } = "";
@@ -24,14 +22,14 @@ public partial class SetupViewModel(LibraryDatabase database) : ObservableObject
         foreach (var item in Items)
         {
             var path = new PathStore(database, item.Kind).First();
-            item.PathText = path ?? "No file chosen";
+            item.PathText = path ?? Loc.T("Setup.NoFile");
             item.IsReady = path is not null && SystemFile.Check(item.Kind, path) is null;
         }
 
         var ready = Items.Count(item => item.IsReady);
         Summary = ready == Items.Count
-            ? "All set. xemu has everything it needs."
-            : $"xemu needs three files to start a game. {ready} of {Items.Count} added.";
+            ? Loc.T("Setup.AllSet")
+            : Loc.T("Setup.Progress", ready, Items.Count);
     }
 
     [RelayCommand]
@@ -49,7 +47,7 @@ public partial class SetupViewModel(LibraryDatabase database) : ObservableObject
             // قبل از ذخیره، چک کن فایل درسته
             if (SystemFile.Check(item.Kind, file.FullPath) is { } problem)
             {
-                await Dialogs.AlertAsync("That doesn't look right", problem);
+                await Dialogs.AlertAsync(Loc.T("Setup.WrongTitle"), problem);
                 return;
             }
 
@@ -58,7 +56,7 @@ public partial class SetupViewModel(LibraryDatabase database) : ObservableObject
         }
         catch (Exception ex)
         {
-            await Dialogs.AlertAsync("Could not add the file", ex.Message);
+            await Dialogs.AlertAsync(Loc.T("Setup.AddFailed"), ex.Message);
         }
     }
 }

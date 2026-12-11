@@ -1,3 +1,4 @@
+using XemuManager.Core.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace XemuManager.Desktop.ViewModels;
@@ -10,11 +11,11 @@ public partial class SystemFileItem(string kind, string title, string hint, stri
     public string Hint { get; } = hint;
     public string[] Extensions { get; } = extensions;
 
-    [ObservableProperty] public partial string PathText { get; set; } = "No file chosen";
+    [ObservableProperty] public partial string PathText { get; set; } = "";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusText))]
     public partial bool IsReady { get; set; }
 
-    public string StatusText => IsReady ? "✓ Ready" : "Required";
+    public string StatusText => IsReady ? Loc.T("Setup.Ready") : Loc.T("Setup.Required");
 }
