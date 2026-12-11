@@ -8,10 +8,7 @@ public class XemuOptions
 {
     public const string SectionName = "Xemu";
 
-    public string InstallDirectory { get; set; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "XemuManager",
-        "xemu");
+    public string InstallDirectory { get; set; } = Path.Combine(AppPaths.Data, "xemu");
 
     public XemuReleaseOptions Release { get; set; } = new();
 }

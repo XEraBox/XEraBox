@@ -23,7 +23,7 @@ public partial class SetupViewModel(LibraryDatabase database) : ObservableObject
     {
         foreach (var item in Items)
         {
-            var path = new PathStore(database, item.Kind).Load().FirstOrDefault();
+            var path = new PathStore(database, item.Kind).First();
             item.PathText = path ?? "No file chosen";
             item.IsReady = path is not null && SystemFile.Check(item.Kind, path) is null;
         }

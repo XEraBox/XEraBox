@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using XemuManager.Core;
 using XemuManager.Core.DownloadManager.Downloader;
 using XemuManager.Core.DownloadManager.FileDownloader;
 using XemuManager.Core.DownloadManager.ReleaseManager;
@@ -46,10 +47,7 @@ public static class MauiProgram
 		if (appSettings is not null)
 			configuration.AddJsonStream(appSettings);
 
-		var userSettingsPath = Path.Combine(
-			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-			"XemuManager",
-			"settings.json");
+		var userSettingsPath = Path.Combine(AppPaths.Data, "settings.json");
 		configuration.AddJsonFile(userSettingsPath, optional: true, reloadOnChange: false);
 	}
 

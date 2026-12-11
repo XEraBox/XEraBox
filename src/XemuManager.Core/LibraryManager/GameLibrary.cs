@@ -11,6 +11,40 @@ public record LibraryGame(XboxMetaData Metadata, long FileSize, long ModifiedAt,
 /// </summary>
 public class GameLibrary(LibraryDatabase database)
 {
+    /// <summary>The file types that can hold an Xbox game.</summary>
+    public static readonly string[] Extensions = [".iso", ".xiso"];
+
+    private static readonly EnumerationOptions Recursive = new()
+    {
+        RecurseSubdirectories = true,
+    };
+
+    /// <summary>Adds single game files. Files that are not Xbox games are left out.</summary>
+    /// <returns>How many of the files were added.</returns>
+    public int AddFiles(IEnumerable<string> paths)
+    {
+        var store = PathStore.Files(database);
+        var added = 0;
+
+        foreach (var path in paths.Where(IsGameFile))
+        {
+            try
+            {
+                if (XisoReader.Read(path) is null)
+                    continue;
+            }
+            catch (Exception ex) when (IsBrokenFile(ex))
+            {
+                continue;
+            }
+
+            store.Add(path);
+            added++;
+        }
+
+        return added;
+    }
+
     public List<LibraryGame> Load()
     {
         using var db = database.Open();
@@ -53,8 +87,7 @@ public class GameLibrary(LibraryDatabase database)
                     found[path] = new LibraryGame(metadata, size, modified,
                         AddedAt: known?.AddedAt ?? DateTime.UtcNow.Ticks);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
-                                           or ArgumentException or OverflowException)
+            catch (Exception ex) when (IsBrokenFile(ex))
             {
                 // A broken or locked file is skipped. If we knew it already, keep what we knew.
                 if (known is not null)
@@ -98,6 +131,10 @@ public class GameLibrary(LibraryDatabase database)
     public bool IsInFolder(string filePath) =>
         IsInLibrary(filePath, PathStore.Folders(database).Load(), []);
 
+    // What reading a damaged or locked file can throw
+    private static bool IsBrokenFile(Exception ex) =>
+        ex is IOException or UnauthorizedAccessException or ArgumentException or OverflowException;
+
     private static bool IsSameGame(LibraryGame a, LibraryGame b) =>
         a.Metadata.TitleId == b.Metadata.TitleId &&
         a.Metadata.DiscNumber == b.Metadata.DiscNumber &&
@@ -110,13 +147,12 @@ public class GameLibrary(LibraryDatabase database)
             StringComparison.OrdinalIgnoreCase));
 
     public static bool IsGameFile(string path) =>
-        path.EndsWith(".iso", StringComparison.OrdinalIgnoreCase) ||
-        path.EndsWith(".xiso", StringComparison.OrdinalIgnoreCase);
+        Extensions.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase));
 
     private static IEnumerable<string> FindFiles(List<string> folders, List<string> singles)
     {
         var inFolders = folders.SelectMany(FindInFolder);
-        var added = new FileListSearchClient(singles).Search("", IsGameFile);
+        var added = singles.Where(File.Exists).Where(IsGameFile);
 
         return inFolders.Concat(added).Distinct(StringComparer.OrdinalIgnoreCase);
     }
@@ -125,7 +161,9 @@ public class GameLibrary(LibraryDatabase database)
     {
         try
         {
-            return new SearchClient(folder).Search(folder, IsGameFile)?.ToList() ?? [];
+            return Directory.Exists(folder)
+                ? Directory.EnumerateFiles(folder, "*", Recursive).Where(IsGameFile).ToList()
+                : [];
         }
         catch (IOException)
         {

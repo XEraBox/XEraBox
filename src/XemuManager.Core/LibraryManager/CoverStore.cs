@@ -14,10 +14,7 @@ public class CoverStore(HttpClient http)
     // Games xdb has no cover for, so we don't ask again until the app restarts
     private static readonly ConcurrentDictionary<string, bool> NotAvailable = new();
 
-    private readonly string _directory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "XemuManager",
-        "covers");
+    private readonly string _directory = Path.Combine(AppPaths.Data, "covers");
 
     /// <returns>The picture saved for this game, the user's own first, or null.</returns>
     public string? Find(string titleId)

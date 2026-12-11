@@ -22,6 +22,9 @@ public class PathStore(LibraryDatabase database, string kind)
         return db.Paths.Where(p => p.Kind == kind).Select(p => p.Path).ToList();
     }
 
+    /// <returns>The saved path, for kinds that only have one (the system files).</returns>
+    public string? First() => Load().FirstOrDefault();
+
     public void Add(string path)
     {
         using var db = database.Open();

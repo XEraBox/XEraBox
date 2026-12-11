@@ -189,7 +189,7 @@ public partial class LibraryViewModel : ObservableObject
             var options = new PickOptions
             {
                 PickerTitle = "Choose Xbox game files",
-                FileTypes = FileTypes.Of(".iso", ".xiso"),
+                FileTypes = FileTypes.Of(GameLibrary.Extensions),
             };
 
             var picked = (await FilePicker.Default.PickMultipleAsync(options))?
@@ -199,13 +199,11 @@ public partial class LibraryViewModel : ObservableObject
                 return;
 
             // فقط فایل‌هایی که واقعاً بازی Xbox هستن ذخیره می‌شن
-            var games = new LibraryScanner<XisoReader>("", new FileListSearchClient(picked)).Scan();
-            foreach (var path in games.Keys)
-                _files.Add(path);
+            var added = _library.AddFiles(picked);
 
             await ScanAsync();
 
-            var skipped = picked.Count - games.Count;
+            var skipped = picked.Count - added;
             if (skipped > 0)
                 await Dialogs.AlertAsync("Some files were skipped",
                     $"{skipped} of {picked.Count} files are not Xbox game images.");

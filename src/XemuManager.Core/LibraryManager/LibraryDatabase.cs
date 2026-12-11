@@ -13,10 +13,7 @@ public class LibraryDatabase
 
     public LibraryDatabase(string? databasePath = null)
     {
-        databasePath ??= Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "XemuManager",
-            "xemumanager.db");
+        databasePath ??= Path.Combine(AppPaths.Data, "xemumanager.db");
         var directory = Path.GetDirectoryName(databasePath)!;
         Directory.CreateDirectory(directory);
 

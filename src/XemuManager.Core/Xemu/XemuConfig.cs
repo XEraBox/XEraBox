@@ -54,7 +54,7 @@ public class XemuConfig(IOptions<XemuOptions> options, LibraryDatabase database)
         // The system files chosen in the app, and no first-run screen
         Set(global, "general.show_welcome", false);
         foreach (var (kind, key, _) in SystemFiles)
-            if (new PathStore(database, kind).Load().FirstOrDefault() is { } path)
+            if (new PathStore(database, kind).First() is { } path)
                 Set(global, key, path);
         Save(GlobalPath, global);
 
@@ -77,7 +77,7 @@ public class XemuConfig(IOptions<XemuOptions> options, LibraryDatabase database)
         return SystemFiles
             .Where(file =>
             {
-                var path = new PathStore(database, file.Kind).Load().FirstOrDefault()
+                var path = new PathStore(database, file.Kind).First()
                            ?? Get(global, file.Key) as string;
                 return string.IsNullOrEmpty(path) || !File.Exists(path);
             })
