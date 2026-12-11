@@ -1,60 +1,81 @@
-# Xemu Manager
+<p align="center">
+  <img src="assets/logo/xemu-manager.png" alt="Xemu Manager logo" width="140">
+</p>
 
-A cross-platform game library manager and launcher for [xemu](https://xemu.app), the Original Xbox emulator.
+<h1 align="center">Xemu Manager</h1>
 
-xemu is a great emulator, but it has no game library: you pick an ISO through a file dialog every time, and first-time setup (MCPX boot ROM, BIOS, hard disk image, EEPROM) is manual. Xemu Manager aims to be for xemu what [Xenia Manager](https://github.com/xenia-manager/xenia-manager) is for Xenia, with first-class support for Linux and the Steam Deck.
+<p align="center">A game library and launcher for <a href="https://xemu.app">xemu</a>, the original Xbox emulator.</p>
 
-> **Status:** early development. See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
+xemu is a great emulator, but it has no game library: you pick a disc image through a file dialog every time, and its settings are the same for every game. Xemu Manager puts your games in one place, with box art, and starts them with one click.
 
-## Platforms
+> **Status:** early development. There is no release yet, so you need to [build it from source](#building-from-source).
 
-| Platform | Status |
+![The library](docs/screenshots/library.png)
+
+## Features
+
+- **Game library** — add folders or single ISO files; title, title ID and region are read from the game itself
+- **Box art** — downloaded automatically, or choose your own picture
+- **Always up to date** — new, deleted and moved games are noticed on their own, including when a drive is plugged in
+- **Favorites, recently played, search and sorting**
+- **Install and update xemu** from inside the app
+- **System files** — choose your MCPX, BIOS and hard disk image once; they are checked before a game starts
+- **Per-game settings** — graphics, audio, system, controller and network settings for each game, without touching your global ones
+- **Play time** tracked per game
+- Dark and light theme
+
+| Per-game settings | System files |
 |---|---|
-| Windows 10/11 (x64, ARM64) | Planned (primary dev platform) |
-| Linux (x64, ARM64) — AppImage / Flatpak | Planned |
-| Steam Deck (SteamOS) — Desktop Mode and Gaming Mode | Planned |
-| macOS (Intel, Apple Silicon) | Planned |
+| ![Per-game settings](docs/screenshots/game-settings.png) | ![System files](docs/screenshots/system-files.png) |
 
-## Planned features
+## Requirements
 
-- **Game library:** scan folders for Xbox ISOs (XISO / Redump), read title name and ID from the game's XBE, show box art
-- **One-click launch:** start any game in xemu without browsing for files
-- **Guided setup:** point to your own MCPX / BIOS dumps, get a ready-to-use hard disk image, validate everything before first launch
-- **Per-game settings:** override xemu settings per title without touching your global config
-- **xemu install and updates:** download and update xemu from its official releases
-- **Compatibility info:** show each game's status from the official xemu compatibility list
-- **Steam integration:** add games as Non-Steam shortcuts, controller-friendly big-screen mode for the Steam Deck
+- Windows 10 (1809) or newer. Other platforms are on the [roadmap](ROADMAP.md).
+- Your own copies of the files xemu needs: **MCPX boot ROM**, **flash BIOS** and a **hard disk image**. See the [xemu documentation](https://xemu.app/docs/required-files/).
+- Games as **XISO** images. Redump images and extracted game folders need to be converted first, for example with [extract-xiso](https://github.com/XboxDev/extract-xiso).
 
-## Tech stack
+## Getting started
 
-- C# / .NET 10
-- [Avalonia UI](https://avaloniaui.net) for the cross-platform desktop UI
-- [CommunityToolkit.Mvvm](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/) for MVVM
+1. Open **Emulator** and install xemu.
+2. Open **System files** and choose your three files.
+3. In **Library**, click **+ Add games**, or add a games folder in **Settings**.
+4. Select a game and press **Play**. Double-click a game for its settings.
+
+## Building from source
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```bash
+git clone https://github.com/xemu-manager/xemu-manager.git
+cd xemu-manager
+dotnet workload install maui-windows
+dotnet run --project src/XemuManager.Desktop
+```
 
 ## Project layout
 
 ```
 src/
-  XemuManager.Core/       UI-independent logic: config, ISO/XBE parsing, library, launching
-  XemuManager.Desktop/    Avalonia app (Views + ViewModels)
+  XemuManager.Core/       Logic without UI: reading discs, library, database, xemu
+  XemuManager.Desktop/    .NET MAUI app: pages and view models
 tests/
-  XemuManager.Core.Tests/ xUnit tests for Core
-docs/
-  PLAN.md                 Roadmap and milestones
+  XemuManager.Core.Tests/ Tests for Core
 ```
 
-## Building
+Built with C#, .NET MAUI, CommunityToolkit.Mvvm and Entity Framework Core with SQLite.
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+## Credits
 
-```bash
-dotnet build
-dotnet run --project src/XemuManager.Desktop
-dotnet test
-```
+- [xemu](https://github.com/xemu-project/xemu) — the emulator
+- [xdb](https://github.com/xemu-project/xdb) — box art
+- [Xenia Manager](https://github.com/xenia-manager/xenia-manager) — the inspiration
 
 ## Legal
 
-Xemu Manager does **not** include or download any copyrighted Microsoft files (MCPX boot ROM, BIOS, dashboard) or games. You must dump these from hardware you own.
+Xemu Manager does **not** include or download any copyrighted Microsoft files (MCPX boot ROM, BIOS, dashboard) or games. You must dump these from hardware you own. Game names and box art belong to their owners.
 
-Xemu Manager is an independent community project and is not affiliated with the xemu project.
+Xemu Manager is an independent community project and is not affiliated with the xemu project or Microsoft.
+
+## License
+
+[GPL-3.0](LICENSE)
