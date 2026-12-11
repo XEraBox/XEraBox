@@ -45,7 +45,7 @@ xemu is a great emulator, but it has no game library: you pick a disc image thro
 
 ## Languages
 
-English and فارسی. Want yours? It's a single text file: see [Translating Xemu Manager](docs/TRANSLATING.md).
+English, فارسی, العربية, Deutsch, Español, Français, Italiano, Português (Brasil), Русский and 简体中文. Missing yours, or found a mistake? It's a single text file: see [Translating Xemu Manager](docs/TRANSLATING.md).
 
 ## Building from source
 

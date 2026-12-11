@@ -10,7 +10,7 @@ public static class AppLanguage
 
     // بار اول: زبان خود ویندوز، اگه ترجمه‌اش رو داریم؛ وگرنه انگلیسی
     public static void LoadSaved() => Loc.Use(Preferences.Default.Get(
-        PreferenceKey, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName));
+        PreferenceKey, CultureInfo.CurrentUICulture.Name));
 
     public static FlowDirection Direction =>
         Loc.Current.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;

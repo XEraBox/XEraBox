@@ -20,9 +20,16 @@ public static class Loc
 
     public static Language Current { get; private set; } = English;
 
-    /// <summary>Switches the language. An unknown code means English.</summary>
+    /// <summary>
+    /// Switches the language. "pt-PT" gets "pt-BR" if that's the closest there is;
+    /// an unknown code means English.
+    /// </summary>
     public static void Use(string code) =>
-        Current = Languages.FirstOrDefault(l => l.Code.Equals(code, StringComparison.OrdinalIgnoreCase)) ?? English;
+        Current = Languages.FirstOrDefault(l => l.Code.Equals(code, StringComparison.OrdinalIgnoreCase))
+                  ?? Languages.FirstOrDefault(l => Primary(l.Code).Equals(Primary(code), StringComparison.OrdinalIgnoreCase))
+                  ?? English;
+
+    private static string Primary(string code) => code.Split('-')[0];
 
     /// <returns>The text in the current language, or in English if it isn't translated yet.</returns>
     public static string T(string key)
@@ -31,7 +38,7 @@ public static class Loc
 
         // The invisible "right-to-left mark" keeps a sentence that starts with an English
         // word, such as xemu, from being laid out left-to-right
-        return Current.IsRightToLeft ? "‏" + text : text;
+        return Current.IsRightToLeft ? "\u200F" + text : text;
     }
 
     /// <summary>The same, for a text with {0}, {1} placeholders.</summary>
