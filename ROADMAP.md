@@ -9,7 +9,7 @@ Versions follow [Semantic Versioning](https://semver.org). The order can change.
 - [x] System files setup
 - [x] Per-game settings
 - [x] Launch games and track play time
-- [x] License and README
+- [x] License, README and website
 - [ ] Portable zip build, tested on a computer without .NET
 - [ ] Version number set in the app
 - [ ] GitHub release
@@ -29,7 +29,6 @@ Versions follow [Semantic Versioning](https://semver.org). The order can change.
 - [ ] macOS
 - [ ] Add games to Steam, controller-friendly big-screen mode
 - [ ] More languages
-- [ ] Project website
 
 ## Developer notes
 
