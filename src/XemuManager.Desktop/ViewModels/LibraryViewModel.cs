@@ -170,8 +170,15 @@ public partial class LibraryViewModel : ObservableObject
     [RelayCommand]
     private async Task RemoveGameAsync(GameCard card)
     {
-        _library.Remove(card.Game.FilePath);
-        await ScanAsync();
+        try
+        {
+            _library.Remove(card.Game.FilePath);
+            await ScanAsync();
+        }
+        catch (Exception ex)
+        {
+            await Dialogs.AlertAsync("Could not remove the game", ex.Message);
+        }
     }
 
     [RelayCommand]

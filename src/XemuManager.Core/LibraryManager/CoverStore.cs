@@ -51,10 +51,14 @@ public class CoverStore(HttpClient http)
             var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
             Directory.CreateDirectory(_directory);
             var path = Path.Combine(_directory, titleId + ".jpg");
-            await File.WriteAllBytesAsync(path, bytes, cancellationToken);
+            // Written under another name first, so a half-written file is never used as the cover
+            var partial = path + ".part";
+            await File.WriteAllBytesAsync(partial, bytes, cancellationToken);
+            File.Move(partial, path, overwrite: true);
             return path;
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException
+                                       or UnauthorizedAccessException or TaskCanceledException)
         {
             // No cover is not worth an error message; we try again next time
             return null;

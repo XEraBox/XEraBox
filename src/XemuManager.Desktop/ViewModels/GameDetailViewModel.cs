@@ -161,10 +161,18 @@ public partial class GameDetailViewModel(
         if (Game is null)
             return;
 
-        Game.CoverImage = null;
-        covers.RemoveCustom(Game.Game.TitleId);
-        HasCustomCover = false;
-        Game.CoverImage = await covers.GetAsync(Game.Game.TitleId);
+        try
+        {
+            Game.CoverImage = null;
+            covers.RemoveCustom(Game.Game.TitleId);
+            HasCustomCover = false;
+            Game.CoverImage = await covers.GetAsync(Game.Game.TitleId);
+        }
+        catch (Exception ex)
+        {
+            Game.CoverImage = covers.Find(Game.Game.TitleId);
+            await Dialogs.AlertAsync("Could not change the cover", ex.Message);
+        }
     }
 
     [RelayCommand]
@@ -191,8 +199,15 @@ public partial class GameDetailViewModel(
             return;
         }
 
-        library.Remove(path);
-        await Shell.Current.GoToAsync("//LibraryPage");
+        try
+        {
+            library.Remove(path);
+            await Shell.Current.GoToAsync("//LibraryPage");
+        }
+        catch (Exception ex)
+        {
+            await Dialogs.AlertAsync("Could not remove the game", ex.Message);
+        }
     }
 
     [RelayCommand]
