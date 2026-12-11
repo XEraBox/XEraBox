@@ -12,6 +12,11 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new AppShell());
+		return new Window(new AppShell())
+		{
+			// از این کوچک‌تر بشه، منو و کارت‌ها به هم می‌ریزن
+			MinimumWidth = 1100,
+			MinimumHeight = 650,
+		};
 	}
 }
