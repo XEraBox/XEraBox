@@ -10,7 +10,7 @@
 
 xemu is a great emulator, but it has no game library: you pick a disc image through a file dialog every time, and its settings are the same for every game. Xemu Manager puts your games in one place, with box art, and starts them with one click.
 
-> **Status:** early development. There is no release yet, so you need to [build it from source](#building-from-source).
+> **Status:** early development.
 
 ![The library](docs/screenshots/library.png)
 
