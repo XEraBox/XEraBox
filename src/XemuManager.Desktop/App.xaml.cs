@@ -1,20 +1,43 @@
+using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
+using XemuManager.Core;
+using XemuManager.Core.Localization;
+using XemuManager.Desktop.Views;
 
 namespace XemuManager.Desktop;
 
 public partial class App : Application
 {
+	// با --setup می‌شه صفحه راه‌اندازی رو دوباره دید
+	private static readonly bool ShowSetup =
+		AppPaths.NeedsSetup || Environment.GetCommandLineArgs().Contains("--setup");
+
 	public App()
 	{
 		InitializeComponent();
-		AppLanguage.LoadSaved();
-		Theme.Apply(this, Theme.Saved);
+
+		// بار اول هنوز نمی‌دونیم داده‌ها کجان، پس چیزی نمی‌خونیم و نمی‌نویسیم
+		if (ShowSetup)
+		{
+			Loc.Use(CultureInfo.CurrentUICulture.Name);
+			Theme.Apply(this, 0, save: false);
+		}
+		else
+		{
+			AppLanguage.LoadSaved();
+			Theme.Apply(this, Theme.Saved);
+		}
 	}
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new AppShell())
+		Page first = ShowSetup
+			? IPlatformApplication.Current!.Services.GetRequiredService<WelcomePage>()
+			: new AppShell();
+
+		return new Window(first)
 		{
+			Title = "Xemu Manager",
 			// از این کوچک‌تر بشه، منو و کارت‌ها به هم می‌ریزن
 			MinimumWidth = 1100,
 			MinimumHeight = 650,

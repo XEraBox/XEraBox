@@ -52,7 +52,7 @@ public class GameLibrary(LibraryDatabase database)
             .OrderBy(g => g.Title)
             .AsEnumerable()
             .Select(g => new LibraryGame(
-                new XboxMetaData(g.FilePath, g.ImageType, g.TitleId, g.Title, g.Region, g.Version, g.DiscNumber),
+                new XboxMetaData(PortablePath.Resolve(g.FilePath), g.ImageType, g.TitleId, g.Title, g.Region, g.Version, g.DiscNumber),
                 g.FileSize,
                 g.ModifiedAt,
                 g.IsMissing,
@@ -123,7 +123,8 @@ public class GameLibrary(LibraryDatabase database)
         PathStore.Files(database).Remove(filePath);
 
         using var db = database.Open();
-        db.Games.RemoveRange(db.Games.Where(g => g.FilePath == filePath));
+        var stored = PortablePath.Store(filePath);
+        db.Games.RemoveRange(db.Games.Where(g => g.FilePath == filePath || g.FilePath == stored));
         db.SaveChanges();
     }
 
@@ -183,7 +184,7 @@ public class GameLibrary(LibraryDatabase database)
 
         db.Games.AddRange(games.Select(entry => new GameEntry
         {
-            FilePath = entry.Metadata.FilePath,
+            FilePath = PortablePath.Store(entry.Metadata.FilePath),
             Title = entry.Metadata.Title,
             TitleId = entry.Metadata.TitleId,
             ImageType = entry.Metadata.ImageType,

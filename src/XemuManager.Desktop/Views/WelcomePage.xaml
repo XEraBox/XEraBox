@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:XemuManager.Desktop"
+             xmlns:vm="clr-namespace:XemuManager.Desktop.ViewModels"
+             x:Class="XemuManager.Desktop.Views.WelcomePage"
+             x:DataType="vm:WelcomeViewModel"
+             FlowDirection="{x:Static l:AppLanguage.Direction}"
+             BackgroundColor="{DynamicResource XBackground}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="32" Spacing="20" WidthRequest="640" HorizontalOptions="Center">
+
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{l:Tr Welcome.Title}" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource XText}" />
+                <Label Text="{Binding StepText}" Style="{StaticResource Muted}" />
+            </VerticalStackLayout>
+
+            <!-- ۱. زبان و تم -->
+            <Border Style="{StaticResource Panel}" IsVisible="{Binding IsLanguageStep}">
+                <VerticalStackLayout Spacing="16">
+                    <Grid ColumnDefinitions="*,260">
+                        <Label Text="{l:Tr Settings.Language}" Style="{StaticResource Body}" />
+                        <Picker Grid.Column="1" TextColor="{DynamicResource XText}" ItemsSource="{Binding LanguageNames}" SelectedIndex="{Binding LanguageIndex}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,260">
+                        <Label Text="{l:Tr Settings.Theme}" Style="{StaticResource Body}" />
+                        <Picker Grid.Column="1" TextColor="{DynamicResource XText}" ItemsSource="{Binding ThemeNames}" SelectedIndex="{Binding ThemeIndex}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ۲. پرتابل یا معمولی؛ کادر انتخاب‌شده خط سبز داره -->
+            <VerticalStackLayout Spacing="12" IsVisible="{Binding IsStorageStep}">
+                <Label Text="{l:Tr Welcome.Storage}" Style="{StaticResource Heading}" />
+
+                <Border IsEnabled="{Binding CanBePortable}">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource Panel}">
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding Portable}" Value="True">
+                                    <Setter Property="Stroke" Value="{DynamicResource XAccentText}" />
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ChoosePortableCommand}" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{l:Tr Welcome.Portable}" Style="{StaticResource Heading}" />
+                        <Label Text="{l:Tr Welcome.PortableHint}" Style="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border>
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource Panel}">
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding Normal}" Value="True">
+                                    <Setter Property="Stroke" Value="{DynamicResource XAccentText}" />
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ChooseNormalCommand}" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{l:Tr Welcome.Normal}" Style="{StaticResource Heading}" />
+                        <Label Text="{l:Tr Welcome.NormalHint}" Style="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- ۳. پوشه امولاتور -->
+            <Border Style="{StaticResource Panel}" IsVisible="{Binding IsEmulatorStep}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{l:Tr Emulator.InstallLocation}" Style="{StaticResource Heading}" />
+                    <Label Text="{l:Tr Welcome.EmulatorHint}" Style="{StaticResource Muted}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="{Binding XemuPath}" Style="{StaticResource Body}" LineBreakMode="CharacterWrap" />
+                        <Button Grid.Column="1"
+                                Text="{l:Tr Emulator.ChangeFolder}"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding ChangeXemuFolderCommand}" />
+                    </Grid>
+                    <Label Text="{l:Tr Emulator.Outside}"
+                           IsVisible="{Binding ShowUsbWarning}"
+                           FontSize="13"
+                           TextColor="{DynamicResource XWarning}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ۴. فایل‌های سیستمی و بازی‌ها -->
+            <VerticalStackLayout Spacing="12" IsVisible="{Binding IsFilesStep}">
+                <Label Text="{l:Tr Welcome.FilesHint}" Style="{StaticResource Muted}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding SystemFiles.Items}" Spacing="12">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SystemFileItem">
+                            <Border Style="{StaticResource Panel}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Title}" Style="{StaticResource Heading}" />
+                                        <Label Text="{Binding PathText}" Style="{StaticResource Muted}" LineBreakMode="MiddleTruncation" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1"
+                                            Text="{l:Tr Setup.ChooseFile}"
+                                            Style="{StaticResource SecondaryButton}"
+                                            CommandParameter="{Binding .}"
+                                            Command="{Binding SystemFiles.ChooseCommand, Source={RelativeSource AncestorType={x:Type vm:WelcomeViewModel}}, x:DataType=vm:WelcomeViewModel}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Border Style="{StaticResource Panel}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{l:Tr Settings.Folders}" Style="{StaticResource Heading}" />
+                            <Label Text="{Binding GameFolders}" Style="{StaticResource Muted}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1"
+                                Text="{l:Tr Settings.AddFolder}"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding AddGameFolderCommand}" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button Text="{l:Tr Welcome.Back}"
+                        IsVisible="{Binding CanGoBack}"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding BackCommand}" />
+                <Button Grid.Column="2"
+                        Text="{Binding NextText}"
+                        Style="{StaticResource PrimaryButton}"
+                        Command="{Binding NextCommand}" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

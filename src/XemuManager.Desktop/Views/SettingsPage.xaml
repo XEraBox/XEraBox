@@ -96,6 +96,23 @@
                             <Label Text="{l:Tr Settings.CheckUpdates}" Style="{StaticResource Body}" />
                             <Switch Grid.Column="1" Style="{StaticResource Toggle}" IsToggled="{Binding CheckUpdates}" />
                         </Grid>
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                <Label Text="{Binding Updater.VersionText}" Style="{StaticResource Body}" />
+                                <Label Text="{Binding Updater.StatusText}" Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1"
+                                    Text="{l:Tr Update.Check}"
+                                    Style="{StaticResource SecondaryButton}"
+                                    VerticalOptions="Center"
+                                    Command="{Binding Updater.CheckCommand}" />
+                            <Button Grid.Column="2"
+                                    Text="{l:Tr Update.Now}"
+                                    Style="{StaticResource SecondaryButton}"
+                                    VerticalOptions="Center"
+                                    IsVisible="{Binding Updater.HasUpdate}"
+                                    Command="{Binding Updater.UpdateCommand}" />
+                        </Grid>
                     </VerticalStackLayout>
                 </Border>
 

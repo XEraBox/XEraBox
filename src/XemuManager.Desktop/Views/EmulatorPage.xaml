@@ -60,10 +60,16 @@
 
                 <!-- ۳. محل نصب -->
                 <Border Style="{StaticResource Panel}">
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="{l:Tr Emulator.InstallLocation}" Style="{StaticResource Heading}" />
-                        <Label Text="{Binding InstallDirectory}" Style="{StaticResource Muted}" />
-                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{l:Tr Emulator.InstallLocation}" Style="{StaticResource Heading}" />
+                            <Label Text="{Binding InstallDirectory}" Style="{StaticResource Muted}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1"
+                                Text="{l:Tr Emulator.ChangeFolder}"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding ChangeFolderCommand}" />
+                    </Grid>
                 </Border>
 
             </VerticalStackLayout>

@@ -25,10 +25,29 @@ public class LibraryDatabase
             db.Database.Migrate();
 
         ImportOldDatabase(Path.Combine(directory, "library.db"));
+        MakePathsPortable();
     }
 
     /// <summary>A new context. Use it for one job, then dispose it.</summary>
     public LibraryDbContext Open() => new(_options);
+
+    // Paths saved as full paths by an older version
+    private void MakePathsPortable()
+    {
+        using var db = Open();
+        var old = db.Paths.AsEnumerable()
+            .Where(p => PortablePath.Store(p.Path) != p.Path)
+            .ToList();
+        if (old.Count == 0)
+            return;
+
+        // The path is part of the key, so the row is replaced
+        db.Paths.RemoveRange(old);
+        db.SaveChanges();
+        db.ChangeTracker.Clear();
+        db.Paths.AddRange(old.Select(p => new SavedPath { Path = PortablePath.Store(p.Path), Kind = p.Kind }));
+        db.SaveChanges();
+    }
 
     /// <summary>
     /// Copies the paths from the database made before Entity Framework, once.

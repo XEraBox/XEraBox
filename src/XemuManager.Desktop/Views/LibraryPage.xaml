@@ -99,7 +99,8 @@
             </Grid>
 
             <!-- ۳. بازی‌ها: یک کارت می‌نویسیم، برای همه تکرار می‌شه -->
-            <CollectionView Grid.Row="2" SelectionMode="None" ItemsSource="{Binding Games}">
+            <CollectionView Grid.Row="2" SelectionMode="None" ItemsSource="{Binding Games}"
+                            SizeChanged="OnGamesSizeChanged">
 
                 <!-- وقتی هیچ بازی‌ای نیست -->
                 <CollectionView.EmptyView>
@@ -110,7 +111,9 @@
                 </CollectionView.EmptyView>
 
                 <CollectionView.ItemsLayout>
-                    <GridItemsLayout Orientation="Vertical"
+                    <!-- تعداد ستون‌ها رو کد بر اساس عرض پنجره تعیین می‌کنه -->
+                    <GridItemsLayout x:Name="GamesLayout"
+                                     Orientation="Vertical"
                                      Span="6"
                                      HorizontalItemSpacing="16"
                                      VerticalItemSpacing="20" />
@@ -118,7 +121,8 @@
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:GameCard">
-                        <VerticalStackLayout Spacing="8">
+                        <!-- عرض ثابت، تا جلد همیشه به نسبت خود عکس بمونه -->
+                        <VerticalStackLayout Spacing="8" WidthRequest="160" HorizontalOptions="Start">
 
                             <VerticalStackLayout.GestureRecognizers>
                                 <!-- Command مال خود صفحه‌ست، نه مال کارت؛ پس باید بریم بالا تا ViewModel -->
@@ -129,7 +133,7 @@
                             </VerticalStackLayout.GestureRecognizers>
 
                             <!-- جلد -->
-                            <Border HeightRequest="230"
+                            <Border WidthRequest="160" HeightRequest="225"
                                     BackgroundColor="{Binding Cover}"
                                     Opacity="{Binding CoverOpacity}"
                                     StrokeThickness="3"

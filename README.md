@@ -6,7 +6,7 @@
 
 <p align="center">A game library and launcher for <a href="https://xemu.app">xemu</a>, the original Xbox emulator.</p>
 
-<p align="center"><a href="https://xemu-manager.github.io">Website</a> · <a href="ROADMAP.md">Roadmap</a></p>
+<p align="center"><a href="https://github.com/xemu-manager/xemu-manager/releases">Download</a> · <a href="https://xemu-manager.github.io">Website</a> · <a href="ROADMAP.md">Roadmap</a></p>
 
 xemu is a great emulator, but it has no game library: you pick a disc image through a file dialog every time, and its settings are the same for every game. Xemu Manager puts your games in one place, with box art, and starts them with one click.
 
@@ -20,11 +20,14 @@ xemu is a great emulator, but it has no game library: you pick a disc image thro
 - **Box art** — downloaded automatically, or choose your own picture
 - **Always up to date** — new, deleted and moved games are noticed on their own, including when a drive is plugged in
 - **Favorites, recently played, search and sorting**
-- **Install and update xemu** from inside the app
+- **Install and update xemu** from inside the app, in any folder you like
+- **Portable or standard** — keep everything in the app folder and carry it on a USB drive, or keep your data in your Windows user folder
+- **Updates itself** — tells you when a new version is out and installs it
 - **System files** — choose your MCPX, BIOS and hard disk image once; they are checked before a game starts
 - **Per-game settings** — graphics, audio, system, controller and network settings for each game, without touching your global ones
 - **Play time** tracked per game
 - Dark and light theme
+- First-start setup that walks you through all of the above
 
 | Per-game settings | System files |
 |---|---|
@@ -38,9 +41,9 @@ xemu is a great emulator, but it has no game library: you pick a disc image thro
 
 ## Getting started
 
-1. Open **Emulator** and install xemu.
-2. Open **System files** and choose your three files.
-3. In **Library**, click **+ Add games**, or add a games folder in **Settings**.
+1. Download from [Releases](https://github.com/xemu-manager/xemu-manager/releases): the installer (`-setup.exe`), or the `.zip` to just unpack and run.
+2. Start the app and follow the setup: language, where to keep your data, your system files and games folder.
+3. Open **Emulator** and install xemu.
 4. Select a game and press **Play**. Double-click a game for its settings.
 
 ## Languages

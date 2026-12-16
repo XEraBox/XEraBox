@@ -31,11 +31,12 @@ public static class Theme
 	];
 
 	/// <summary>انتخاب ذخیره‌شده: 0 تیره، 1 روشن، 2 مثل ویندوز</summary>
-	public static int Saved => Preferences.Default.Get(PreferenceKey, 0);
+	public static int Saved => int.TryParse(AppSettings.Get(PreferenceKey, "0"), out var choice) ? choice : 0;
 
-	public static void Apply(Application app, int choice)
+	public static void Apply(Application app, int choice, bool save = true)
 	{
-		Preferences.Default.Set(PreferenceKey, choice);
+		if (save)
+			AppSettings.Set(PreferenceKey, choice);
 
 		app.UserAppTheme = choice switch
 		{

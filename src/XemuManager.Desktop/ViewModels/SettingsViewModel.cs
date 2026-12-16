@@ -24,8 +24,12 @@ public partial class SettingsViewModel : ObservableObject
     public List<string> ThemeNames { get; } =
         [Loc.T("Settings.ThemeDark"), Loc.T("Settings.ThemeLight"), Loc.T("Settings.ThemeSystem")];
 
-    public SettingsViewModel(LibraryDatabase database, IFolderPicker folderPicker)
+    // آپدیت خود برنامه
+    public AppUpdateViewModel Updater { get; }
+
+    public SettingsViewModel(LibraryDatabase database, IFolderPicker folderPicker, AppUpdateViewModel updater)
     {
+        Updater = updater;
         _folderPicker = folderPicker;
         _folders = PathStore.Folders(database);
         _files = PathStore.Files(database);
@@ -38,6 +42,7 @@ public partial class SettingsViewModel : ObservableObject
 
     public void Load()
     {
+        Updater.Refresh();
         Folders = _folders.Load();
         Files = _files.Load();
     }

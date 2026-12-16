@@ -19,7 +19,10 @@ public class PathStore(LibraryDatabase database, string kind)
     public List<string> Load()
     {
         using var db = database.Open();
-        return db.Paths.Where(p => p.Kind == kind).Select(p => p.Path).ToList();
+        return db.Paths.Where(p => p.Kind == kind).Select(p => p.Path)
+            .AsEnumerable()
+            .Select(PortablePath.Resolve)
+            .ToList();
     }
 
     /// <returns>The saved path, for kinds that only have one (the system files).</returns>
@@ -27,6 +30,7 @@ public class PathStore(LibraryDatabase database, string kind)
 
     public void Add(string path)
     {
+        path = PortablePath.Store(path);
         using var db = database.Open();
         if (db.Paths.Any(p => p.Kind == kind && p.Path == path))
             return;
@@ -38,7 +42,8 @@ public class PathStore(LibraryDatabase database, string kind)
     public void Remove(string path)
     {
         using var db = database.Open();
-        db.Paths.RemoveRange(db.Paths.Where(p => p.Kind == kind && p.Path == path));
+        var stored = PortablePath.Store(path);
+        db.Paths.RemoveRange(db.Paths.Where(p => p.Kind == kind && (p.Path == path || p.Path == stored)));
         db.SaveChanges();
     }
 
@@ -48,7 +53,7 @@ public class PathStore(LibraryDatabase database, string kind)
         using var db = database.Open();
         db.Paths.RemoveRange(db.Paths.Where(p => p.Kind == kind));
         db.SaveChanges();
-        db.Paths.Add(new SavedPath { Path = path, Kind = kind });
+        db.Paths.Add(new SavedPath { Path = PortablePath.Store(path), Kind = kind });
         db.SaveChanges();
     }
 }

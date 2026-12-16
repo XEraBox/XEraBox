@@ -27,19 +27,24 @@ public class GitHubReleaseManager : IGitHubReleaseManager
         Func<GitHubAsset, bool>? filter = null,
         CancellationToken cancellationToken = default)
     {
+        var release = await GetAsync<GitHubRelease>($"repos/{owner}/{repo}/releases/latest", cancellationToken);
+
+        if (release is not null && filter is not null)
+            release = release with { Assets = release.Assets.Where(filter).ToList() };
+
+        return release;
+    }
+
+    public async Task<IReadOnlyList<GitHubRelease>> GetReleasesAsync(
+        string owner, string repo, CancellationToken cancellationToken = default) =>
+        await GetAsync<List<GitHubRelease>>($"repos/{owner}/{repo}/releases?per_page=20", cancellationToken) ?? [];
+
+    // Every request fails the same way, with a DownloadException
+    private async Task<T?> GetAsync<T>(string url, CancellationToken cancellationToken)
+    {
         try
         {
-            var release = await _httpClient.GetFromJsonAsync<GitHubRelease>(
-                $"repos/{owner}/{repo}/releases/latest",
-                JsonOptions,
-                cancellationToken);
-
-            if (release is not null && filter is not null)
-            {
-                release = release with { Assets = release.Assets.Where(filter).ToList() };
-            }
-
-            return release;
+            return await _httpClient.GetFromJsonAsync<T>(url, JsonOptions, cancellationToken);
         }
         catch (HttpRequestException ex) when (ex.StatusCode is not null)
         {

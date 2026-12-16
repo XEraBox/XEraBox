@@ -1,3 +1,4 @@
+using XemuManager.Desktop.ViewModels;
 using Path = Microsoft.Maui.Controls.Shapes.Path;
 
 namespace XemuManager.Desktop.Views.Controls;
@@ -8,6 +9,8 @@ public partial class Sidebar : ContentView
     {
         InitializeComponent();
         Active = "Library";
+        // برچسب آپدیت از همون ViewModel مشترک خبر می‌گیره
+        UpdateBadge.BindingContext = IPlatformApplication.Current!.Services.GetRequiredService<AppUpdateViewModel>();
     }
 
     // کدوم آیتم روشن باشه. هر صفحه توی XAML خودش مشخص می‌کنه.

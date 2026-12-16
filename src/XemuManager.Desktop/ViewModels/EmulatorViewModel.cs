@@ -9,7 +9,8 @@ using XemuManager.Core.Xemu;
 namespace XemuManager.Desktop.ViewModels;
 
 // XemuInstaller رو خود MAUI می‌سازه و می‌فرسته (Dependency Injection)
-public partial class EmulatorViewModel(XemuInstaller installer, IFolderOpener folders) : ObservableObject
+public partial class EmulatorViewModel(XemuInstaller installer, IFolderOpener folders,
+    XemuLocation location, IFolderPicker folderPicker, GameRunner runner) : ObservableObject
 {
     private string? _latest;
 
@@ -103,6 +104,36 @@ public partial class EmulatorViewModel(XemuInstaller installer, IFolderOpener fo
         else
         {
             ProgressText = Loc.T("Emulator.Downloading", p.Received / MB);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ChangeFolderAsync()
+    {
+        // وسط دانلود یا بازی، پوشه رو عوض نمی‌کنیم
+        if (IsDownloading || runner.IsRunning)
+        {
+            await Dialogs.AlertAsync(Loc.T("Emulator.FolderFailed"), Loc.T("Emulator.Busy"));
+            return;
+        }
+
+        try
+        {
+            if (await folderPicker.PickAsync() is not { } folder)
+                return;
+
+            var copied = await location.ChangeAsync(folder);
+            OnPropertyChanged(nameof(InstallDirectory));
+            ShowStatus();
+
+            if (copied)
+                await Dialogs.AlertAsync(Loc.T("Emulator.ChangeFolder"), Loc.T("Emulator.FolderCopied"));
+            if (location.LeftBehindOnUsb)
+                await Dialogs.AlertAsync(Loc.T("Emulator.ChangeFolder"), Loc.T("Emulator.Outside"));
+        }
+        catch (Exception ex)
+        {
+            await Dialogs.AlertAsync(Loc.T("Emulator.FolderFailed"), ex.Message);
         }
     }
 

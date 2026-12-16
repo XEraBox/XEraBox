@@ -10,6 +10,9 @@ public class XemuOptions
 
     public string InstallDirectory { get; set; } = Path.Combine(AppPaths.Data, "xemu");
 
+    /// <summary>Where per-game config files go. Null means next to the install folder.</summary>
+    public string? ConfigsDirectory { get; set; }
+
     public XemuReleaseOptions Release { get; set; } = new();
 }
 

@@ -1,17 +1,18 @@
 using XemuManager.Core.Localization;
 using XemuManager.Core.Xemu;
+using XemuManager.Desktop.ViewModels;
 
 namespace XemuManager.Desktop;
 
-/// <summary>موقع باز شدن برنامه نگاه می‌کنه xemu نسخه جدید داده یا نه</summary>
-public class UpdateCheck(XemuInstaller installer)
+/// <summary>موقع باز شدن برنامه نگاه می‌کنه خودش یا xemu نسخه جدید داده یا نه</summary>
+public class UpdateCheck(XemuInstaller installer, AppUpdateViewModel app)
 {
     private static bool _done;
 
     public static bool Enabled
     {
-        get => Preferences.Default.Get("checkUpdates", true);
-        set => Preferences.Default.Set("checkUpdates", value);
+        get => !bool.TryParse(AppSettings.Get("checkUpdates", "true"), out var on) || on;
+        set => AppSettings.Set("checkUpdates", value);
     }
 
     public async Task RunOnceAsync()
@@ -19,6 +20,9 @@ public class UpdateCheck(XemuInstaller installer)
         if (_done || !Enabled)
             return;
         _done = true;
+
+        // اول خود برنامه
+        await app.CheckQuietlyAsync();
 
         try
         {

@@ -37,8 +37,7 @@ public static class MauiProgram
 	}
 
 	/// <summary>
-	/// 1. appsettings.json embedded in the app (release info, defaults)
-	/// 2. settings.json in the user's app data folder (overrides 1, optional)
+	/// appsettings.json embedded in the app: release info and defaults
 	/// </summary>
 	private static void AddConfiguration(ConfigurationManager configuration)
 	{
@@ -47,13 +46,24 @@ public static class MauiProgram
 		if (appSettings is not null)
 			configuration.AddJsonStream(appSettings);
 
-		var userSettingsPath = Path.Combine(AppPaths.Data, "settings.json");
-		configuration.AddJsonFile(userSettingsPath, optional: true, reloadOnChange: false);
 	}
 
 	private static void AddServices(IServiceCollection services, IConfiguration configuration)
 	{
 		services.Configure<XemuOptions>(configuration.GetSection(XemuOptions.SectionName));
+		// این دیرتر اجرا می‌شه (اولین باری که کسی تنظیمات xemu رو بخواد)، وقتی محل داده‌ها معلومه
+		services.PostConfigure<XemuOptions>(options =>
+		{
+			new ConfigurationBuilder()
+				.AddJsonFile(Path.Combine(AppPaths.Data, "settings.json"), optional: true)
+				.Build()
+				.GetSection(XemuOptions.SectionName)
+				.Bind(options);
+			XemuLocation.ApplySaved(options);
+		});
+		services.AddSingleton<XemuLocation>();
+		services.AddSingleton<WelcomeViewModel>();
+		services.AddTransient<WelcomePage>();
 
 		services.AddHttpClient<IGitHubReleaseManager, GitHubReleaseManager>();
 		services.AddHttpClient<IFileDownloader, FileDownloader>();
@@ -67,6 +77,8 @@ public static class MauiProgram
 		services.AddTransient<GameProfileStore>();
 		services.AddTransient<GamePlayer>();
 		services.AddTransient<UpdateCheck>();
+		services.AddTransient<AppUpdater>();
+		services.AddSingleton<AppUpdateViewModel>();
 		services.AddTransient<GameDetailViewModel>();
 		services.AddTransient<GameDetailPage>();
 
@@ -80,7 +92,8 @@ public static class MauiProgram
 		// کتابخانه یکی برای کل برنامه، تا با عوض شدن زبان دوباره به رویدادها وصل نشه
 		services.AddSingleton<LibraryViewModel>();
 		services.AddTransient<LibraryPage>();
-		services.AddTransient<EmulatorViewModel>();
+		// یکی برای کل برنامه، تا دانلودِ در حال انجام با ساخته شدن دوباره صفحه گم نشه و دو بار شروع نشه
+		services.AddSingleton<EmulatorViewModel>();
 		services.AddTransient<EmulatorPage>();
 		services.AddTransient<SetupViewModel>();
 		services.AddTransient<SetupPage>();
@@ -98,6 +111,7 @@ public static class MauiProgram
 		services.AddSingleton<IDriveNotifier, WinUI.WindowsDriveNotifier>();
 		services.AddSingleton<IFolderPicker, WinUI.WindowsFolderPicker>();
 		services.AddSingleton<IFolderOpener, WinUI.WindowsFolderOpener>();
+		services.AddSingleton<IAppInstaller, WinUI.WindowsAppInstaller>();
 #endif
 	}
 }

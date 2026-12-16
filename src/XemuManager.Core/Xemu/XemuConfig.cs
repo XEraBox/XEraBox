@@ -24,7 +24,8 @@ public class XemuConfig(IOptions<XemuOptions> options, LibraryDatabase database)
     /// <summary>The settings every game uses unless it has its own. Next to xemu.exe.</summary>
     public string GlobalPath => Path.Combine(options.Value.InstallDirectory, "xemu.toml");
 
-    private string GamesDirectory => Path.Combine(options.Value.InstallDirectory, "..", "configs");
+    private string GamesDirectory =>
+        options.Value.ConfigsDirectory ?? Path.Combine(options.Value.InstallDirectory, "..", "configs");
 
     /// <summary>The current global settings, used as the starting point for a game.</summary>
     public GameSettings ReadGlobal()
@@ -56,6 +57,7 @@ public class XemuConfig(IOptions<XemuOptions> options, LibraryDatabase database)
         foreach (var (kind, key) in SystemFiles)
             if (new PathStore(database, kind).First() is { } path)
                 Set(global, key, path);
+        RepairEeprom(global);
         Save(GlobalPath, global);
 
         if (settings is null)
@@ -68,6 +70,15 @@ public class XemuConfig(IOptions<XemuOptions> options, LibraryDatabase database)
         var gamePath = Path.GetFullPath(Path.Combine(GamesDirectory, gameKey + ".toml"));
         Save(gamePath, global);
         return gamePath;
+    }
+
+    // xemu saves the full path of its EEPROM; after a folder moved, the one next to xemu counts
+    private void RepairEeprom(TomlTable config)
+    {
+        const string key = "sys.files.eeprom_path";
+        var own = Path.Combine(options.Value.InstallDirectory, "eeprom.bin");
+        if (Get(config, key) is string path && !XemuFolder.SameFolder(path, own) && File.Exists(own))
+            Set(config, key, own);
     }
 
     /// <returns>Names of the system files that are neither chosen here nor set in xemu.</returns>
