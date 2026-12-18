@@ -183,7 +183,7 @@
   "Game.Port2": "Porta 2",
   "Game.Port3": "Porta 3",
   "Game.Port4": "Porta 4",
-  "Game.PortHint": "Dispositivo collegato a questa porta.",
+  "Game.PortHint": "Dispositivo collegato a questa porta. Sono elencati anche i controller collegati.",
   "Game.AutoBind": "Assegna controller automaticamente",
   "Game.AutoBindHint": "Assegna i nuovi controller a una porta libera.",
   "Game.Vibration": "Vibrazione",
@@ -239,5 +239,6 @@
   "Emulator.Outside": "Questa cartella è fuori da quella dell'app e non verrà con te sulla chiavetta.",
   "Emulator.FolderFailed": "La cartella non è stata cambiata",
   "Emulator.FolderCopied": "I file di xemu sono stati copiati nella nuova cartella. La vecchia è rimasta com'era.",
-  "Emulator.Busy": "Attendi la fine del download o del gioco."
+  "Emulator.Busy": "Attendi la fine del download o del gioco.",
+  "Game.NotConnected": "Controller (non collegato)"
 }

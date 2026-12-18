@@ -62,6 +62,7 @@ public static class MauiProgram
 			XemuLocation.ApplySaved(options);
 		});
 		services.AddSingleton<XemuLocation>();
+		services.AddSingleton<IControllerList, SdlControllerList>();
 		services.AddSingleton<WelcomeViewModel>();
 		services.AddTransient<WelcomePage>();
 

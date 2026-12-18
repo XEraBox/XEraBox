@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using XemuManager.Core;
+using XemuManager.Core.Platform;
 using XemuManager.Core.Localization;
 using XemuManager.Desktop.Views;
 
@@ -34,6 +35,9 @@ public partial class App : Application
 		Page first = ShowSetup
 			? IPlatformApplication.Current!.Services.GetRequiredService<WelcomePage>()
 			: new AppShell();
+
+		// دسته‌ها رو از همین حالا پیدا می‌کنیم تا موقع باز شدن تنظیمات بازی آماده باشن
+		Task.Run(() => IPlatformApplication.Current!.Services.GetRequiredService<IControllerList>().Connected());
 
 		return new Window(first)
 		{

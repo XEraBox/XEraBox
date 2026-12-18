@@ -78,6 +78,7 @@ Built with C#, .NET MAUI, CommunityToolkit.Mvvm and Entity Framework Core with S
 - [xemu](https://github.com/xemu-project/xemu) — the emulator
 - [xdb](https://github.com/xemu-project/xdb) — box art
 - [Xenia Manager](https://github.com/xenia-manager/xenia-manager) — the inspiration
+- [SDL](https://libsdl.org) and [SDL3-CS](https://github.com/ppy/SDL3-CS) — finding your game controllers
 
 ## Legal
 

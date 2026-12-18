@@ -183,7 +183,7 @@
   "Game.Port2": "Anschluss 2",
   "Game.Port3": "Anschluss 3",
   "Game.Port4": "Anschluss 4",
-  "Game.PortHint": "Gerät an diesem Anschluss.",
+  "Game.PortHint": "Gerät an diesem Anschluss. Angeschlossene Controller werden ebenfalls aufgelistet.",
   "Game.AutoBind": "Controller automatisch zuweisen",
   "Game.AutoBindHint": "Neue Controller an einen freien Anschluss legen.",
   "Game.Vibration": "Vibration",
@@ -239,5 +239,6 @@
   "Emulator.Outside": "Dieser Ordner liegt außerhalb des Programmordners und kommt auf einem USB-Stick nicht mit.",
   "Emulator.FolderFailed": "Der Ordner wurde nicht geändert",
   "Emulator.FolderCopied": "Die xemu-Dateien wurden in den neuen Ordner kopiert. Der alte Ordner blieb unverändert.",
-  "Emulator.Busy": "Warte, bis der Download oder das Spiel beendet ist."
+  "Emulator.Busy": "Warte, bis der Download oder das Spiel beendet ist.",
+  "Game.NotConnected": "Controller (nicht verbunden)"
 }

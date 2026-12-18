@@ -183,7 +183,7 @@
   "Game.Port2": "Puerto 2",
   "Game.Port3": "Puerto 3",
   "Game.Port4": "Puerto 4",
-  "Game.PortHint": "Dispositivo conectado a este puerto.",
+  "Game.PortHint": "Dispositivo conectado a este puerto. También se muestran los mandos conectados.",
   "Game.AutoBind": "Asignar mandos automáticamente",
   "Game.AutoBindHint": "Asigna los mandos nuevos a un puerto libre.",
   "Game.Vibration": "Vibración",
@@ -239,5 +239,6 @@
   "Emulator.Outside": "Esta carpeta está fuera de la carpeta de la aplicación, así que no irá en el USB.",
   "Emulator.FolderFailed": "No se cambió la carpeta",
   "Emulator.FolderCopied": "Los archivos de xemu se copiaron a la nueva carpeta. La anterior quedó como estaba.",
-  "Emulator.Busy": "Espera a que termine la descarga o el juego."
+  "Emulator.Busy": "Espera a que termine la descarga o el juego.",
+  "Game.NotConnected": "Mando (no conectado)"
 }

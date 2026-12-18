@@ -183,7 +183,7 @@
   "Game.Port2": "Porta 2",
   "Game.Port3": "Porta 3",
   "Game.Port4": "Porta 4",
-  "Game.PortHint": "Dispositivo ligado nesta porta.",
+  "Game.PortHint": "Dispositivo ligado a esta porta. Os controles conectados também aparecem.",
   "Game.AutoBind": "Atribuir controles automaticamente",
   "Game.AutoBindHint": "Coloca controles novos em uma porta livre.",
   "Game.Vibration": "Vibração",
@@ -239,5 +239,6 @@
   "Emulator.Outside": "Esta pasta fica fora da pasta do aplicativo, então não irá no pendrive.",
   "Emulator.FolderFailed": "A pasta não foi alterada",
   "Emulator.FolderCopied": "Os arquivos do xemu foram copiados para a nova pasta. A antiga ficou como estava.",
-  "Emulator.Busy": "Espere o download ou o jogo terminar."
+  "Emulator.Busy": "Espere o download ou o jogo terminar.",
+  "Game.NotConnected": "Controle (não conectado)"
 }

@@ -183,7 +183,7 @@
   "Game.Port2": "Port 2",
   "Game.Port3": "Port 3",
   "Game.Port4": "Port 4",
-  "Game.PortHint": "Périphérique branché sur ce port.",
+  "Game.PortHint": "Appareil branché sur ce port. Les manettes connectées sont aussi listées.",
   "Game.AutoBind": "Attribuer les manettes automatiquement",
   "Game.AutoBindHint": "Place les nouvelles manettes sur un port libre.",
   "Game.Vibration": "Vibration",
@@ -239,5 +239,6 @@
   "Emulator.Outside": "Ce dossier est hors du dossier de l'application : il ne suivra pas sur une clé USB.",
   "Emulator.FolderFailed": "Le dossier n'a pas été changé",
   "Emulator.FolderCopied": "Les fichiers de xemu ont été copiés dans le nouveau dossier. L'ancien est resté tel quel.",
-  "Emulator.Busy": "Attendez la fin du téléchargement ou du jeu."
+  "Emulator.Busy": "Attendez la fin du téléchargement ou du jeu.",
+  "Game.NotConnected": "Manette (non connectée)"
 }

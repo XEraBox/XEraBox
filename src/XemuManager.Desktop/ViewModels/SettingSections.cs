@@ -1,4 +1,5 @@
 using XemuManager.Core.Localization;
+using XemuManager.Core.Platform;
 using XemuManager.Core.Xemu;
 
 namespace XemuManager.Desktop.ViewModels;
@@ -6,7 +7,7 @@ namespace XemuManager.Desktop.ViewModels;
 /// <summary>همه تنظیمات صفحه جزئیات. برای اضافه کردن تنظیم جدید، یک سطر اینجا اضافه کن</summary>
 public static class SettingSections
 {
-    public static List<SettingSection> Build(GameSettings s) =>
+    public static List<SettingSection> Build(GameSettings s, IReadOnlyList<ControllerInfo> controllers) =>
     [
         new(Loc.T("Game.Graphics"),
         [
@@ -62,10 +63,10 @@ public static class SettingSections
         ]),
         new(Loc.T("Game.Controllers"),
         [
-            Port(Loc.T("Game.Port1"), () => s.Port1, v => s.Port1 = v),
-            Port(Loc.T("Game.Port2"), () => s.Port2, v => s.Port2 = v),
-            Port(Loc.T("Game.Port3"), () => s.Port3, v => s.Port3 = v),
-            Port(Loc.T("Game.Port4"), () => s.Port4, v => s.Port4 = v),
+            Port(Loc.T("Game.Port1"), controllers, () => s.Port1, v => s.Port1 = v),
+            Port(Loc.T("Game.Port2"), controllers, () => s.Port2, v => s.Port2 = v),
+            Port(Loc.T("Game.Port3"), controllers, () => s.Port3, v => s.Port3 = v),
+            Port(Loc.T("Game.Port4"), controllers, () => s.Port4, v => s.Port4 = v),
             new ToggleSetting(Loc.T("Game.AutoBind"), Loc.T("Game.AutoBindHint"), () => s.AutoBind, v => s.AutoBind = v),
             new ToggleSetting(Loc.T("Game.Vibration"), Loc.T("Game.VibrationHint"), () => s.Vibration, v => s.Vibration = v),
             new ToggleSetting(Loc.T("Game.Background"), Loc.T("Game.BackgroundHint"), () => s.BackgroundInput, v => s.BackgroundInput = v),
@@ -88,9 +89,24 @@ public static class SettingSections
         ]),
     ];
 
-    private static ChoiceSetting Port(string title, Func<string?> get, Action<string?> set) =>
-        new(title, Loc.T("Game.PortHint"),
-            [(Loc.T("Game.SameAsXemu"), null), (Loc.T("Game.Keyboard"), "keyboard"), (Loc.T("Game.Nothing"), "")], get, set);
+    private static ChoiceSetting Port(string title, IReadOnlyList<ControllerInfo> controllers,
+        Func<string?> get, Action<string?> set)
+    {
+        var options = new List<(string Label, string? Value)>
+        {
+            (Loc.T("Game.SameAsXemu"), null), (Loc.T("Game.Keyboard"), "keyboard"), (Loc.T("Game.Nothing"), ""),
+        };
+
+        // دو دسته هم‌نام (مثلاً دو دسته Xbox) با شماره از هم جدا می‌شن
+        foreach (var group in controllers.GroupBy(c => c.Name))
+            options.AddRange(group.Select((c, i) => (group.Count() > 1 ? $"{c.Name} ({i + 1})" : c.Name, (string?)c.Guid)));
+
+        // دسته‌ای که قبلاً انتخاب شده ولی الان وصل نیست، نباید بی‌صدا گم بشه
+        if (get() is { Length: > 0 } saved && saved != "keyboard" && options.All(o => o.Value != saved))
+            options.Add((Loc.T("Game.NotConnected"), saved));
+
+        return new ChoiceSetting(title, Loc.T("Game.PortHint"), options.ToArray(), get, set);
+    }
 
     // گزینه‌هایی که اسم و مقدارشون یکیه
     private static (string, string?)[] Same(params string[] values) =>

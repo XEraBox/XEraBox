@@ -11,7 +11,7 @@ namespace XemuManager.Desktop.ViewModels;
 // IQueryAttributable یعنی: وقتی میایم این صفحه، می‌تونیم بهش اطلاعات بفرستیم
 public partial class GameDetailViewModel(
     GameProfileStore profiles, XemuConfig config, GameLibrary library, GamePlayer player, IFolderOpener folders,
-    CoverStore covers)
+    CoverStore covers, IControllerList controllers)
     : ObservableObject, IQueryAttributable
 {
     private GameProfile? _profile;
@@ -65,7 +65,7 @@ public partial class GameDetailViewModel(
     private void ShowSettings(GameSettings settings)
     {
         _settings = settings;
-        Sections = SettingSections.Build(settings);
+        Sections = SettingSections.Build(settings, controllers.Connected());
     }
 
     // آمار ممکنه بعد از بازی کردن عوض شده باشه

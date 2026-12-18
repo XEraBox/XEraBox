@@ -183,7 +183,7 @@
   "Game.Port2": "Port 2",
   "Game.Port3": "Port 3",
   "Game.Port4": "Port 4",
-  "Game.PortHint": "Device plugged into this port.",
+  "Game.PortHint": "Device plugged into this port. Connected controllers are listed too.",
   "Game.AutoBind": "Auto-bind controllers",
   "Game.AutoBindHint": "Assign new controllers to a free port.",
   "Game.Vibration": "Vibration",
@@ -239,5 +239,6 @@
   "Emulator.Outside": "This folder is outside the app folder, so it won't come along on a USB drive.",
   "Emulator.FolderFailed": "The folder wasn't changed",
   "Emulator.FolderCopied": "xemu's files were copied to the new folder. The old folder was left as it is.",
-  "Emulator.Busy": "Wait for the download or the game to finish."
+  "Emulator.Busy": "Wait for the download or the game to finish.",
+  "Game.NotConnected": "Controller (not connected)"
 }

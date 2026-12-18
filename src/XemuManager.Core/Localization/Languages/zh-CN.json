@@ -183,7 +183,7 @@
   "Game.Port2": "端口 2",
   "Game.Port3": "端口 3",
   "Game.Port4": "端口 4",
-  "Game.PortHint": "插在此端口的设备。",
+  "Game.PortHint": "插在此端口的设备。已连接的手柄也会列出。",
   "Game.AutoBind": "自动分配手柄",
   "Game.AutoBindHint": "将新手柄分配到空闲端口。",
   "Game.Vibration": "震动",
@@ -239,5 +239,6 @@
   "Emulator.Outside": "此文件夹位于程序文件夹之外，不会随 U 盘带走。",
   "Emulator.FolderFailed": "文件夹未更改",
   "Emulator.FolderCopied": "xemu 的文件已复制到新文件夹，旧文件夹保持原样。",
-  "Emulator.Busy": "请等待下载或游戏结束。"
+  "Emulator.Busy": "请等待下载或游戏结束。",
+  "Game.NotConnected": "手柄（未连接）"
 }
