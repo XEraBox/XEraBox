@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo/xemu-manager.png" alt="Xemu Manager logo" width="140">
+  <img src="assets/logo/1797724135406.jpg" alt="Xemu Manager logo" width="140">
 </p>
 
 <h1 align="center">Xemu Manager</h1>
