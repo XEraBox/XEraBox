@@ -19,12 +19,12 @@ public static class Theme
 		("XText",         "#E9EFEA", "#141A16"),
 		("XTextSoft",     "#B7C2BA", "#3F4B43"),
 		("XTextMuted",    "#9AA79F", "#5A675E"),
-		("XAccent",       "#9BF00B", "#9BF00B"), // پس‌زمینه دکمه سبز
-		("XAccentText",   "#9BF00B", "#3D6B00"), // متن سبز، توی تم روشن تیره‌تر
-		("XOnAccent",     "#0B1208", "#0B1208"), // متن روی دکمه سبز
-		("XAccentSoft",   "#1E3309", "#E3F6C6"),
-		("XNotice",       "#14260F", "#EEF9DF"),
-		("XNoticeLine",   "#2F5A14", "#B7DC88"),
+		("XAccent",       "#107C10", "#107C10"), // پس‌زمینه دکمه سبز
+		("XAccentText",   "#5DC21E", "#0E6B0E"), // متن سبز، توی تم روشن تیره‌تر
+		("XOnAccent",     "#FFFFFF", "#FFFFFF"), // متن روی دکمه سبز
+		("XAccentSoft",   "#12300F", "#DCEFDC"),
+		("XNotice",       "#0F240E", "#EAF6EA"),
+		("XNoticeLine",   "#1F5C1B", "#A9D5A9"),
 		("XWarning",      "#FF7A59", "#B23A1C"),
 		("XWarningSoft",  "#3A1C14", "#FFE3DB"),
 		("XDanger",       "#F28B82", "#B3261E"),
