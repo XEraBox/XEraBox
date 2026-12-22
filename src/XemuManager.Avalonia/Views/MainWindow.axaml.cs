@@ -35,6 +35,19 @@ public partial class MainWindow : Window
             shell.GameHost.Detach += GameHostControl.Detach;
             shell.GameHost.CloseRequested += GameHostControl.RequestClose;
             GameHostControl.IdleChanged += idle => shell.GameHost.BarVisible = !idle;
+            // The bar is a window of its own above the game, made while a game is shown in ours
+            shell.GameHost.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName != nameof(GameHostViewModel.IsActive))
+                    return;
+                _bar?.End();
+                _bar = null;
+                if (shell.GameHost.IsActive)
+                {
+                    _bar = new Platform.GameBarWindow(this, GameHostControl, shell.GameHost);
+                    _bar.Begin();
+                }
+            };
             shell.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName == nameof(ShellViewModel.IsBigPicture))
@@ -43,8 +56,7 @@ public partial class MainWindow : Window
         };
     }
 
-    private void OnStopGame(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
-        (DataContext as ShellViewModel)?.GameHost.Close();
+    private Platform.GameBarWindow? _bar;
 
     // The logo comes in, stays a moment, and the sheet fades to show the app. A tap skips it.
     private async Task PlaySplashAsync()
@@ -52,7 +64,7 @@ public partial class MainWindow : Window
         await Task.Delay(60);
         SplashLogo.Opacity = 1;
         SplashLogo.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("scale(1)");
-        await Task.Delay(1100);
+        await Task.Delay(1500);
         Splash.Opacity = 0;
         SplashLogo.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("scale(1.12)");
         await Task.Delay(520);

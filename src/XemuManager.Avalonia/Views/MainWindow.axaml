@@ -42,16 +42,9 @@
                           s:Motion.RevealOnShow="True" />
 
         <!-- The game, when it is shown inside this window -->
-        <Grid x:Name="GameLayer" RowDefinitions="*,Auto" Background="Black"
+        <Grid x:Name="GameLayer" Background="Black"
               DataContext="{Binding GameHost}" IsVisible="{Binding IsActive}">
             <p:ProcessWindowHost x:Name="GameHostControl" />
-            <!-- at the bottom; it hides itself when the mouse has not moved for 3 seconds -->
-            <Border Grid.Row="1" Background="{DynamicResource XSidebar}" Padding="16,8" IsVisible="{Binding BarVisible}">
-                <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <Button Grid.Column="1" Content="{s:Tr Play.Stop}" Click="OnStopGame" />
-                </Grid>
-            </Border>
         </Grid>
 
         <v:DialogHost x:Name="Dialog" />

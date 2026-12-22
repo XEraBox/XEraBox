@@ -53,6 +53,21 @@ internal static class Dev
                 });
             };
 
+        // XEMU_EMBED=program: after a few seconds it is started and shown inside the window as if it were the game
+        // (the window stays on top at 50,50 so it can be photographed from outside, with no mouse use)
+        if (Environment.GetEnvironmentVariable("XEMU_EMBED") is { Length: > 0 } embed)
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(9000);
+                await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    window.Topmost = true;
+                    window.Position = new Avalonia.PixelPoint(50, 50);
+                    var process = System.Diagnostics.Process.Start(embed)!;
+                    services.GetRequiredService<XemuManager.Ui.ViewModels.ShellViewModel>().GameHost.Begin(process.Id, "Test game");
+                });
+            });
+
         if (Environment.GetEnvironmentVariable("XEMU_SHOOT") is not { Length: > 0 } folder)
             return;
 

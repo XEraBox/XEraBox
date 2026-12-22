@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform;
 using Avalonia.Threading;
@@ -176,6 +177,16 @@ public class ProcessWindowHost : NativeControlHost
         _lastMove = Environment.TickCount64;
     }
 
+    /// <summary>Where the game area is on the screen, in pixels.</summary>
+    public bool TryGetScreenRect(out PixelRect rect)
+    {
+        rect = default;
+        if (!OperatingSystem.IsWindows() || _host == IntPtr.Zero || !GetWindowRect(_host, out var r))
+            return false;
+        rect = new PixelRect(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
+        return true;
+    }
+
     /// <summary>Hands the keyboard to the game, so a click on it works as it does in its own window.</summary>
     public void FocusGame()
     {
@@ -205,6 +216,7 @@ public class ProcessWindowHost : NativeControlHost
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] private static extern IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr value);
     [DllImport("user32.dll")] private static extern bool MoveWindow(IntPtr hwnd, int x, int y, int w, int h, bool repaint);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out Rect rect);
     [DllImport("user32.dll")] private static extern bool GetClientRect(IntPtr hwnd, out Rect rect);
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int command);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
