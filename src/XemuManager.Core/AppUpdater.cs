@@ -11,8 +11,8 @@ public record AppRelease(Version Version, GitHubAsset Installer);
 /// <summary>Finds and downloads new versions of XEraBox from its GitHub releases.</summary>
 public class AppUpdater(IGitHubReleaseManager releases, IFileDownloader downloader)
 {
-    private const string Owner = "xemu-manager";
-    private const string Repo = "xemu-manager";
+    private const string Owner = "XEraBox";
+    private const string Repo = "XEraBox";
     private const string InstallerSuffix = "-setup.exe";
 
     /// <returns>The newest release above <paramref name="current"/>, or null.</returns>

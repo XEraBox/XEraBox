@@ -6,7 +6,7 @@
 
 <p align="center">A game library and launcher for <a href="https://xemu.app">xemu</a>, the original Xbox emulator.</p>
 
-<p align="center"><a href="https://github.com/xemu-manager/xemu-manager/releases">Download</a> · <a href="https://xemu-manager.github.io">Website</a> · <a href="ROADMAP.md">Roadmap</a></p>
+<p align="center"><a href="https://github.com/XEraBox/XEraBox/releases">Download</a> · <a href="https://xerabox.github.io">Website</a> · <a href="ROADMAP.md">Roadmap</a></p>
 
 xemu is a great emulator, but it has no game library: you pick a disc image through a file dialog every time, and its settings are the same for every game. XEraBox puts your games in one place, with box art, and starts them with one click.
 
@@ -41,7 +41,7 @@ xemu is a great emulator, but it has no game library: you pick a disc image thro
 
 ## Getting started
 
-1. Download from [Releases](https://github.com/xemu-manager/xemu-manager/releases): the installer (`-setup.exe`), or the `.zip` to just unpack and run.
+1. Download from [Releases](https://github.com/XEraBox/XEraBox/releases): the installer (`-setup.exe`), or the `.zip` to just unpack and run.
 2. Start the app and follow the setup: language, where to keep your data, your system files and games folder.
 3. Open **Emulator** and install xemu.
 4. Select a game and press **Play**. Double-click a game for its settings.
@@ -55,7 +55,7 @@ English, فارسی, العربية, Deutsch, Español, Français, Italiano, Por
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
-git clone https://github.com/xemu-manager/xemu-manager.git
+git clone https://github.com/XEraBox/XEraBox.git
 cd xemu-manager
 dotnet workload install maui-windows
 dotnet run --project src/XemuManager.Desktop

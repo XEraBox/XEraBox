@@ -13,7 +13,7 @@ AppId={{7B1D4E9A-3C52-4F6B-9A1E-2D8C5F4B6A10}
 AppName=XEraBox
 AppVersion={#AppVersion}
 AppPublisher=XEraBox
-AppPublisherURL=https://xemu-manager.github.io
+AppPublisherURL=https://xerabox.github.io
 DefaultDirName={autopf}\XEraBox
 ; The folder page is always shown: people install straight onto a USB drive
 DisableDirPage=no
