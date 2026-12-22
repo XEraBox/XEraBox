@@ -24,9 +24,24 @@ public record XemuPlatform(string AssetPattern, string Executable)
         ["maccatalyst-arm64"] = new(MacAsset, MacExecutable),
     };
 
+    /// <summary>"win-x64", "osx-arm64", "linux-arm64" ...: the system and CPU this runs on.</summary>
+    public static string CurrentId
+    {
+        get
+        {
+            var system = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+            var cpu = RuntimeInformation.OSArchitecture switch
+            {
+                Architecture.Arm64 => "arm64",
+                Architecture.X64 => "x64",
+                var other => other.ToString().ToLowerInvariant(),
+            };
+            return $"{system}-{cpu}";
+        }
+    }
+
     public static XemuPlatform Current =>
-        Platforms.TryGetValue(RuntimeInformation.RuntimeIdentifier, out var platform)
+        Platforms.TryGetValue(CurrentId, out var platform)
             ? platform
-            : throw new PlatformNotSupportedException(
-                $"xemu is not supported on {RuntimeInformation.RuntimeIdentifier}.");
+            : throw new PlatformNotSupportedException($"xemu is not supported on {CurrentId}.");
 }

@@ -56,8 +56,9 @@ public class GamePlayer(GameRunner runner, XemuInstaller installer, XeniaLaunche
 
         // Xbox 360 games: Xenia, with no system files to check
         if (game.IsXbox360)
-            return xenia.ExecutablePath() is not null
-                || await RefuseAsync(Loc.T("Xenia.NotSetUp"), Loc.T("Xenia.SetUpFirst"));
+            return (XeniaPlatform.Supported || await RefuseAsync(Loc.T("Xenia.Unsupported"), Loc.T("Xenia.UnsupportedHint")))
+                && (xenia.ExecutablePath() is not null
+                || await RefuseAsync(Loc.T("Xenia.NotSetUp"), Loc.T("Xenia.SetUpFirst")));
 
         if (installer.InstalledVersion() is null)
             return await RefuseAsync(Loc.T("Emulator.NotInstalled"), Loc.T("Play.InstallFirst"));

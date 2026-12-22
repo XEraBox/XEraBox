@@ -21,6 +21,7 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial int LanguageIndex { get; set; }
     [ObservableProperty] public partial int GlyphIndex { get; set; }
     [ObservableProperty] public partial bool PlayInside { get; set; }
+    public bool CanPlayInside => GameHostViewModel.Supported;
 
     // اسم هر زبان به خط خودش، تا هر کس زبان خودش رو پیدا کنه
     public List<string> LanguageNames { get; } = Loc.Languages.Select(l => l.Name).ToList();

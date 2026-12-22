@@ -1,0 +1,2 @@
+System icons: "Microsoft - Xbox" and "Microsoft - Xbox 360" from libretro/retroarch-assets (xmb/monochrome/png),
+https://github.com/libretro/retroarch-assets, licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/

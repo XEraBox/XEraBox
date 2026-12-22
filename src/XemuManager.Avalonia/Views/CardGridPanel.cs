@@ -9,12 +9,23 @@ namespace XemuManager.Ui.Views;
 /// </summary>
 public class CardGridPanel : Panel
 {
-    public const double CardWidth = 146;
+    public static readonly StyledProperty<double> CardWidthProperty =
+        AvaloniaProperty.Register<CardGridPanel, double>(nameof(CardWidth), 146);
+
+    static CardGridPanel() => AffectsMeasure<CardGridPanel>(CardWidthProperty);
+
+    /// <summary>The width of one card; the zoom slider changes it.</summary>
+    public double CardWidth
+    {
+        get => GetValue(CardWidthProperty);
+        set => SetValue(CardWidthProperty, value);
+    }
+
     private const double ColumnGap = 16;
     private const double RowGap = 20;
     private const double MinimumGap = 36;
 
-    private static int ColumnsFor(double width) =>
+    private int ColumnsFor(double width) =>
         Math.Max(1, (int)((width + MinimumGap) / (CardWidth + MinimumGap)));
 
     protected override Size MeasureOverride(Size availableSize)

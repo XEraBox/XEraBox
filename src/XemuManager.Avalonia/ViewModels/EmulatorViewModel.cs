@@ -20,6 +20,7 @@ public partial class EmulatorViewModel(XemuInstaller installer, IFolderOpener fo
     [ObservableProperty] public partial string XeniaText { get; set; } = xenia.ExecutablePath() ?? Loc.T("Xenia.NotSetUp");
 
     [ObservableProperty] public partial bool XeniaBusy { get; set; }
+    public bool XeniaSupported => XemuManager.Core.Xemu.XeniaPlatform.Supported;
     [ObservableProperty] public partial string XeniaStatus { get; set; } = "";
 
     /// <summary>Downloads Xenia Canary from its official releases and uses it.</summary>

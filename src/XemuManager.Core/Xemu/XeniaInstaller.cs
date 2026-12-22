@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using XemuManager.Core.DownloadManager.Downloader;
 using XemuManager.Core.DownloadManager.Exceptions;
 using XemuManager.Core.DownloadManager.FileDownloader;
@@ -6,14 +5,11 @@ using XemuManager.Core.DownloadManager.ReleaseManager;
 
 namespace XemuManager.Core.Xemu;
 
-/// <summary>Downloads Xenia Canary (the Xbox 360 emulator) from its official GitHub releases into Data\xenia.</summary>
+/// <summary>Downloads Xenia Canary (the Xbox 360 emulator) from its official GitHub releases into Data/xenia.</summary>
 public class XeniaInstaller(IDownloader downloader, IGitHubReleaseManager releases, XeniaLauncher launcher)
 {
     private const string Owner = "xenia-canary";
     private const string Repo = "xenia-canary-releases";
-
-    // The Windows build is the zip with "windows" in its name
-    private static readonly Regex Asset = new(@"windows.*\.zip$", RegexOptions.IgnoreCase);
 
     public static string InstallDirectory => Path.Combine(AppPaths.Data, "xenia");
 
@@ -21,7 +17,7 @@ public class XeniaInstaller(IDownloader downloader, IGitHubReleaseManager releas
 
     /// <returns>The version we installed, or null if Xenia was not installed by us.</returns>
     public string? InstalledVersion() =>
-        File.Exists(Path.Combine(InstallDirectory, "xenia_canary.exe"))
+        XeniaLauncher.Find(InstallDirectory) is not null
             ? File.Exists(VersionFile) ? File.ReadAllText(VersionFile).Trim() : "unknown version"
             : null;
 
@@ -37,7 +33,7 @@ public class XeniaInstaller(IDownloader downloader, IGitHubReleaseManager releas
         IProgress<DownloadProgress>? progress = null)
     {
         var version = await LatestVersionAsync(cancellationToken);
-        var folder = await downloader.DownloadAsync(Owner, Repo, asset => Asset.IsMatch(asset.Name),
+        var folder = await downloader.DownloadAsync(Owner, Repo, asset => XeniaPlatform.Asset.IsMatch(asset.Name),
             InstallDirectory, cancellationToken, progress);
 
         await File.WriteAllTextAsync(VersionFile, version, cancellationToken);

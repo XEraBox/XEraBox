@@ -93,7 +93,7 @@
                         </StackPanel>
                         <ComboBox Grid.Column="1" ItemsSource="{Binding GlyphNames}" SelectedIndex="{Binding GlyphIndex}" />
                     </Grid>
-                    <Grid ColumnDefinitions="*,Auto">
+                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CanPlayInside}">
                         <StackPanel Spacing="2" VerticalAlignment="Center">
                             <TextBlock Classes="body" Text="{s:Tr Settings.PlayInside}" />
                             <TextBlock Classes="muted" Text="{s:Tr Settings.PlayInsideHint}" TextWrapping="Wrap" />

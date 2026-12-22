@@ -2,8 +2,8 @@
 
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
-		<!-- Windows for now: the drive watcher uses the Windows device API -->
-		<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+		<!-- Windows, macOS and Linux (x64 and ARM): publish with a -r runtime id, see scripts/publish.ps1 -->
+		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<!-- needed for [ObservableProperty] on partial properties -->

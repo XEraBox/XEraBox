@@ -8,7 +8,9 @@ public static class AppPaths
 
     /// <summary>Where version 0.1.0 kept everything.</summary>
     private static readonly string OldData = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        OperatingSystem.IsMacOS()
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support")
+            : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "XemuManager");
 
     /// <summary>

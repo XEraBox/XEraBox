@@ -11,6 +11,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Dialogs.Show = Dialog.ShowAsync;
+        Opened += async (_, _) => await PlaySplashAsync();
 
         // Big Picture takes the whole screen; leaving it brings the window back as it was
         AddHandler(KeyDownEvent, (_, e) =>
@@ -33,6 +34,7 @@ public partial class MainWindow : Window
             shell.GameHost.Attach += GameHostControl.Attach;
             shell.GameHost.Detach += GameHostControl.Detach;
             shell.GameHost.CloseRequested += GameHostControl.RequestClose;
+            GameHostControl.IdleChanged += idle => shell.GameHost.BarVisible = !idle;
             shell.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName == nameof(ShellViewModel.IsBigPicture))
@@ -43,4 +45,17 @@ public partial class MainWindow : Window
 
     private void OnStopGame(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
         (DataContext as ShellViewModel)?.GameHost.Close();
+
+    // The logo comes in, stays a moment, and the sheet fades to show the app. A tap skips it.
+    private async Task PlaySplashAsync()
+    {
+        await Task.Delay(60);
+        SplashLogo.Opacity = 1;
+        SplashLogo.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("scale(1)");
+        await Task.Delay(1100);
+        Splash.Opacity = 0;
+        SplashLogo.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("scale(1.12)");
+        await Task.Delay(520);
+        Splash.IsVisible = false;
+    }
 }

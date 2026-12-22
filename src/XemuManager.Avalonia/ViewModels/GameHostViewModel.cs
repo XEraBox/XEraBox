@@ -10,16 +10,23 @@ public partial class GameHostViewModel : ObservableObject
     [ObservableProperty] public partial bool IsActive { get; set; }
     [ObservableProperty] public partial string Title { get; set; } = "";
 
+    /// <summary>The bar at the bottom: it goes away while the mouse is still.</summary>
+    [ObservableProperty] public partial bool BarVisible { get; set; } = true;
+
     /// <summary>Raised when the game's window should be found and placed inside ours.</summary>
     public event Action<int>? Attach;
     public event Action? Detach;
     public event Action? CloseRequested;
 
-    public static bool Enabled => Services.AppSettings.Get(SettingKey, "0") == "1";
+    // Embedding another program's window is done with the Windows API
+    public static bool Supported => OperatingSystem.IsWindows();
+
+    public static bool Enabled => Supported && Services.AppSettings.Get(SettingKey, "0") == "1";
 
     public void Begin(int pid, string title)
     {
         Title = title;
+        BarVisible = true;
         IsActive = true;
         Attach?.Invoke(pid);
     }

@@ -163,8 +163,42 @@ public abstract class OAuthAccount : ICloudAccount
     private static string Base64Url(byte[] data) =>
         Convert.ToBase64String(data).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
-    // Windows data protection: only this user on this computer can read the token back
-    private static byte[] Protect(byte[] data, bool encrypt)
+    // The token is stored encrypted. Windows: its own data protection (only this user on this computer can read
+    // it back). macOS and Linux: AES with a random key kept in a file only this user can read.
+    private static byte[] Protect(byte[] data, bool encrypt) =>
+        OperatingSystem.IsWindows() ? WindowsProtect(data, encrypt) : FileKeyProtect(data, encrypt);
+
+    private static byte[] FileKeyProtect(byte[] data, bool encrypt)
+    {
+        var keyPath = Path.Combine(AppPaths.Data, "token.key");
+        byte[] key;
+        if (File.Exists(keyPath))
+            key = File.ReadAllBytes(keyPath);
+        else
+        {
+            key = RandomNumberGenerator.GetBytes(32);
+            Directory.CreateDirectory(AppPaths.Data);
+            File.WriteAllBytes(keyPath, key);
+            File.SetUnixFileMode(keyPath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        }
+
+        using var aes = new AesGcm(key, 16);
+        if (encrypt)
+        {
+            var nonce = RandomNumberGenerator.GetBytes(12);
+            var cipher = new byte[data.Length];
+            var tag = new byte[16];
+            aes.Encrypt(nonce, data, cipher, tag);
+            return [.. nonce, .. tag, .. cipher];
+        }
+
+        var plain = new byte[data.Length - 28];
+        aes.Decrypt(data.AsSpan(0, 12), data.AsSpan(28), data.AsSpan(12, 16), plain);
+        return plain;
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static byte[] WindowsProtect(byte[] data, bool encrypt)
     {
         var input = new Blob { Length = data.Length, Data = Marshal.AllocHGlobal(data.Length) };
         var output = default(Blob);

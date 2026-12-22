@@ -1,10 +1,19 @@
 using System.Diagnostics;
+using System.Runtime.Versioning;
 using Microsoft.Win32;
 using XemuManager.Core;
 using XemuManager.Core.Platform;
 
 namespace XemuManager.Ui.Platform;
 
+public static class AppInstallers
+{
+    public static IAppInstaller ForThisSystem() =>
+        OperatingSystem.IsWindows() ? new WindowsAppInstaller() : new ArchiveAppInstaller();
+}
+
+/// <summary>Windows: runs the downloaded setup, which replaces the files and starts the app again.</summary>
+[SupportedOSPlatform("windows")]
 public class WindowsAppInstaller : IAppInstaller
 {
     // The AppId in installer/XemuManager.iss
@@ -34,5 +43,15 @@ public class WindowsAppInstaller : IAppInstaller
         return key?.GetValue("InstallLocation") is string location &&
                Path.TrimEndingDirectorySeparator(location)
                    .Equals(AppPaths.Home, StringComparison.OrdinalIgnoreCase);
+    }
+}
+
+/// <summary>macOS and Linux: there is no setup program. The downloaded archive's folder is opened to unpack over the app.</summary>
+public class ArchiveAppInstaller : IAppInstaller
+{
+    public void Start(string installerPath)
+    {
+        var folder = Path.GetDirectoryName(installerPath)!;
+        Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true });
     }
 }

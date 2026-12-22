@@ -61,7 +61,7 @@
             </Border>
 
             <!-- 4. Xenia, for Xbox 360 games -->
-            <Border Classes="panel" s:Motion.Reveal="3">
+            <Border Classes="panel" s:Motion.Reveal="3" IsVisible="{Binding XeniaSupported}">
                 <Grid ColumnDefinitions="*,Auto">
                     <StackPanel Spacing="6">
                         <TextBlock Classes="heading" Text="{s:Tr Xenia.Title}" />

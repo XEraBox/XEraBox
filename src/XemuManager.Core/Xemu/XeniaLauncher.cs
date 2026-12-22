@@ -3,12 +3,29 @@ using XemuManager.Core.LibraryManager;
 
 namespace XemuManager.Core.Xemu;
 
-/// <summary>Runs Xbox 360 games with Xenia (Canary). The user points us to xenia_canary.exe, or it sits in our Data\xenia folder.</summary>
+/// <summary>Runs Xbox 360 games with Xenia (Canary). The user points us to the Xenia program, or it sits in our Data/xenia folder.</summary>
 public class XeniaLauncher
 {
     private static string PathFile => Path.Combine(AppPaths.Data, "xenia-path.txt");
 
-    private static readonly string[] Names = ["xenia_canary.exe", "xenia.exe", "xenia_edge.exe"];
+    private static string[] Names => XeniaPlatform.ExecutableNames;
+
+    /// <summary>The Xenia program in a folder (the download can put it one folder down), or null.</summary>
+    public static string? Find(string folder)
+    {
+        if (!Directory.Exists(folder))
+            return null;
+        foreach (var name in Names)
+        {
+            var direct = Path.Combine(folder, name);
+            if (File.Exists(direct))
+                return direct;
+        }
+        foreach (var name in Names)
+            if (Directory.EnumerateFiles(folder, name, SearchOption.AllDirectories).FirstOrDefault() is { } found)
+                return found;
+        return null;
+    }
 
     /// <returns>The Xenia program, or null if there is none yet.</returns>
     public string? ExecutablePath()
@@ -16,17 +33,14 @@ public class XeniaLauncher
         if (File.Exists(PathFile) && File.ReadAllText(PathFile).Trim() is { Length: > 0 } saved && File.Exists(saved))
             return saved;
 
-        var own = Path.Combine(AppPaths.Data, "xenia");
-        return Names.Select(name => Path.Combine(own, name)).FirstOrDefault(File.Exists);
+        return Find(Path.Combine(AppPaths.Data, "xenia"));
     }
 
     /// <summary>Remembers where Xenia is. Pass a folder or the exe itself.</summary>
     /// <returns>False if no Xenia program is there.</returns>
     public bool SetPath(string folderOrExe)
     {
-        var exe = File.Exists(folderOrExe)
-            ? folderOrExe
-            : Names.Select(name => Path.Combine(folderOrExe, name)).FirstOrDefault(File.Exists);
+        var exe = File.Exists(folderOrExe) ? folderOrExe : Find(folderOrExe);
         if (exe is null)
             return false;
 

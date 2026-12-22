@@ -66,9 +66,9 @@ public static class Startup
         services.AddTransient<GameLibrary>();
         services.AddSingleton<LibraryWatcher>();
 
-        // Windows-only parts. For another system: implement these and register them here.
-        services.AddSingleton<IDriveNotifier, WindowsDriveNotifier>();
-        services.AddSingleton<IAppInstaller, WindowsAppInstaller>();
+        // Parts that differ per system
+        services.AddSingleton<IDriveNotifier, PollingDriveNotifier>();
+        services.AddSingleton(_ => AppInstallers.ForThisSystem());
         services.AddSingleton<AvaloniaPickers>();
         services.AddSingleton<IFilePicker>(p => p.GetRequiredService<AvaloniaPickers>());
         services.AddSingleton<IFolderPicker>(p => p.GetRequiredService<AvaloniaPickers>());

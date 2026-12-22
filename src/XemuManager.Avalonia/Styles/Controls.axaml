@@ -252,17 +252,16 @@
         <Setter Property="ClipToBounds" Value="True" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="BoxShadow" Value="{DynamicResource XCardShadow}" />
-        <Setter Property="RenderTransform" Value="none" />
-        <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+        <Setter Property="RenderTransform" Value="translateY(0px)" />
         <Setter Property="Transitions">
             <Transitions>
-                <BrushTransition Property="BorderBrush" Duration="0:0:0.22" />
                 <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.22" />
-                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut" />
             </Transitions>
         </Setter>
+        <!-- It rises (a move, not a scale: scaling a clipped picture loses its rounded corners) -->
         <Style Selector="^:pointerover">
-            <Setter Property="RenderTransform" Value="scale(1.04)" />
+            <Setter Property="RenderTransform" Value="translateY(-6px)" />
             <Setter Property="BoxShadow" Value="{DynamicResource XCardShadowHover}" />
         </Style>
         <!-- The frame is drawn outside the picture (a shadow ring), so the art is never covered by it -->

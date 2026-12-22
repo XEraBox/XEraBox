@@ -29,6 +29,7 @@ public partial class GameCard : ObservableObject, ILibraryItem
     // مسیر عکس کاور؛ تا وقتی نداریم، همون جلد رنگی دیده می‌شه
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCover))]
+    [NotifyPropertyChangedFor(nameof(NoCover))]
     public partial string? CoverImage { get; set; }
 
     // کارت انتخاب‌شده دورش خط سبز می‌گیره
@@ -36,6 +37,9 @@ public partial class GameCard : ObservableObject, ILibraryItem
     public partial bool IsSelected { get; set; }
 
     public bool HasCover => CoverImage is not null;
+    public bool NoCover => CoverImage is null;
+    public bool IsXbox360 => Game.IsXbox360;
+    public string ConsoleName => Game.IsXbox360 ? "XBOX 360" : "XBOX";
     public string ShortName => Title.ToUpperInvariant();
     public string Summary => $"{Region} · {Info}";
     public string FilePath => Game.FilePath;

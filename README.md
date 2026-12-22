@@ -77,7 +77,11 @@ Built with C#, .NET MAUI, CommunityToolkit.Mvvm and Entity Framework Core with S
 
 - [xemu](https://github.com/xemu-project/xemu) — the emulator
 - [xdb](https://github.com/xemu-project/xdb) — box art
+- [Xenia Canary](https://github.com/xenia-canary/xenia-canary) — runs the Xbox 360 games
+- [x360db](https://github.com/xenia-manager/x360db) — Xbox 360 game names and box art
 - [Xenia Manager](https://github.com/xenia-manager/xenia-manager) — the inspiration
+- [Kenney Input Prompts](https://kenney.nl/assets/input-prompts) (CC0) — controller button icons
+- [libretro/retroarch-assets](https://github.com/libretro/retroarch-assets) (CC BY 4.0) — the Xbox and Xbox 360 icons on games without box art
 - [SDL](https://libsdl.org) and [SDL3-CS](https://github.com/ppy/SDL3-CS) — finding your game controllers
 
 ## Legal

@@ -13,7 +13,17 @@ public class AppUpdater(IGitHubReleaseManager releases, IFileDownloader download
 {
     private const string Owner = "XEraBox";
     private const string Repo = "XEraBox";
-    private const string InstallerSuffix = "-setup.exe";
+
+    /// <summary>The release file for this system: the installer on Windows, an archive elsewhere.</summary>
+    public static string InstallerSuffix { get; } = OperatingSystem.IsWindows()
+        ? "-setup.exe"
+        : OperatingSystem.IsMacOS()
+            ? $"-macos-{ArchitectureName}.zip"
+            : $"-linux-{ArchitectureName}.tar.gz";
+
+    private static string ArchitectureName =>
+        System.Runtime.InteropServices.RuntimeInformation.OSArchitecture ==
+        System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64";
 
     /// <returns>The newest release above <paramref name="current"/>, or null.</returns>
     public async Task<AppRelease?> CheckAsync(string current, CancellationToken cancellationToken = default) =>

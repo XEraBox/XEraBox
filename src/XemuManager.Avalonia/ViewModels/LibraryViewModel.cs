@@ -125,6 +125,22 @@ public partial class LibraryViewModel : ObservableObject
     [ObservableProperty] public partial string EmptyText { get; set; } = "";
     [ObservableProperty] public partial int SortIndex { get; set; }
 
+    // Cover size, in percent (like the zoom of Xenia Manager). Kept between runs.
+    [ObservableProperty] public partial double CoverZoom { get; set; } = ReadZoom();
+    public double CardW => 146 * CoverZoom / 100;
+    public double CardH => 205 * CoverZoom / 100;
+
+    private static double ReadZoom() =>
+        double.TryParse(AppSettings.Get("coverZoom", "100"), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var zoom) ? Math.Clamp(zoom, 60, 180) : 100;
+
+    partial void OnCoverZoomChanged(double value)
+    {
+        OnPropertyChanged(nameof(CardW));
+        OnPropertyChanged(nameof(CardH));
+        AppSettings.Set("coverZoom", Math.Round(value).ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
     partial void OnSortIndexChanged(int value) => ShowGames();
 
     [RelayCommand]

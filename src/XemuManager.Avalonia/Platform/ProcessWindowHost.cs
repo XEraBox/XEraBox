@@ -21,15 +21,28 @@ public class ProcessWindowHost : NativeControlHost
     /// <summary>Starts looking for the window of this process; it takes a moment to appear.</summary>
     public void Attach(int pid)
     {
+        if (!OperatingSystem.IsWindows())
+            return;
+
         _pid = pid;
         _game = IntPtr.Zero;
         _waited = 0;
-        _timer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(120), DispatcherPriority.Background, (_, _) => Tick());
+        _timer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(60), DispatcherPriority.Background, (_, _) => Tick());
         _timer.Start();
     }
 
+    /// <summary>Raised with true when the mouse has been still for a while, and with false when it moves again.</summary>
+    public event Action<bool>? IdleChanged;
+
+    private const int IdleMilliseconds = 3000;
+    private Point _lastCursor;
+    private long _lastMove;
+    private bool _idle;
+    private bool _cursorHidden;
+
     public void Detach()
     {
+        WakeUp();
         _timer?.Stop();
         _game = IntPtr.Zero;
         _pid = 0;
@@ -44,6 +57,9 @@ public class ProcessWindowHost : NativeControlHost
 
     protected override IPlatformHandle CreateNativeControlCore(IPlatformHandle parent)
     {
+        if (!OperatingSystem.IsWindows())
+            return base.CreateNativeControlCore(parent);
+
         // WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN
         _host = CreateWindowEx(0, "STATIC", "", 0x40000000 | 0x10000000 | 0x02000000, 0, 0, 10, 10, parent.Handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
         return new PlatformHandle(_host, "HWND");
@@ -51,6 +67,12 @@ public class ProcessWindowHost : NativeControlHost
 
     protected override void DestroyNativeControlCore(IPlatformHandle control)
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            base.DestroyNativeControlCore(control);
+            return;
+        }
+
         Detach();
         DestroyWindow(control.Handle);
         _host = IntPtr.Zero;
@@ -96,6 +118,62 @@ public class ProcessWindowHost : NativeControlHost
         if (!GetClientRect(_host, out var rect))
             return;
         MoveWindow(_game, 0, 0, rect.Right, rect.Bottom, true);
+
+        // The game only gets the mouse and keys once it has the keyboard focus. A click on a window of
+        // another program does not always give it, so it is given while the pointer is over the game.
+        if (GetCursorPos(out var cursor) && GetForegroundWindow() is var front && front != IntPtr.Zero
+            && GetAncestor(_host, 2) == front && GetFocus() != _game)
+        {
+            var under = WindowFromPoint(cursor);
+            if (under == _game || IsChild(_game, under))
+                SetFocus(_game);
+        }
+
+        WatchMouse();
+    }
+
+    // Mouse still for 3 seconds: hide the cursor (over the game) and tell the window to hide its bar
+    private void WatchMouse()
+    {
+        if (!GetCursorPos(out var cursor))
+            return;
+
+        if (cursor.X != _lastCursor.X || cursor.Y != _lastCursor.Y)
+        {
+            _lastCursor = cursor;
+            _lastMove = Environment.TickCount64;
+            if (_idle)
+                WakeUp();
+            return;
+        }
+
+        if (!_idle && Environment.TickCount64 - _lastMove > IdleMilliseconds)
+        {
+            _idle = true;
+            var under = WindowFromPoint(cursor);
+            if (!_cursorHidden && (under == _game || IsChild(_game, under)))
+            {
+                // the mouse arrow of this window group is counted: every hide is paired with a show
+                ShowCursor(false);
+                _cursorHidden = true;
+            }
+            IdleChanged?.Invoke(true);
+        }
+    }
+
+    private void WakeUp()
+    {
+        if (_cursorHidden)
+        {
+            ShowCursor(true);
+            _cursorHidden = false;
+        }
+        if (_idle)
+        {
+            _idle = false;
+            IdleChanged?.Invoke(false);
+        }
+        _lastMove = Environment.TickCount64;
     }
 
     /// <summary>Hands the keyboard to the game, so a click on it works as it does in its own window.</summary>
@@ -104,6 +182,17 @@ public class ProcessWindowHost : NativeControlHost
         if (_game != IntPtr.Zero)
             SetFocus(_game);
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Point { public int X, Y; }
+
+    [DllImport("user32.dll")] private static extern bool GetCursorPos(out Point point);
+    [DllImport("user32.dll")] private static extern int ShowCursor(bool show);
+    [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(Point point);
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr hwnd, int flags);
+    [DllImport("user32.dll")] private static extern IntPtr GetFocus();
+    [DllImport("user32.dll")] private static extern bool IsChild(IntPtr parent, IntPtr window);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Rect { public int Left, Top, Right, Bottom; }
