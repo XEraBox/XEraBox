@@ -1,0 +1,166 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:XemuManager.Ui.Services"
+             xmlns:vm="clr-namespace:XemuManager.Ui.ViewModels"
+             x:Class="XemuManager.Ui.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="32,24" Spacing="20">
+
+            <StackPanel Spacing="4" s:Motion.Reveal="0">
+                <TextBlock Classes="title" Text="{s:Tr Nav.Settings}" />
+                <TextBlock Classes="muted" Text="{s:Tr Settings.Subtitle}" />
+            </StackPanel>
+
+            <!-- game folders -->
+            <Border Classes="panel" s:Motion.Reveal="1">
+                <StackPanel Spacing="14">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="heading" Text="{s:Tr Settings.Folders}" />
+                        <TextBlock Classes="muted" Text="{s:Tr Settings.FoldersHint}" />
+                    </StackPanel>
+
+                    <!-- A row for every path in the list -->
+                    <ItemsControl ItemsSource="{Binding Folders}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Grid ColumnDefinitions="*,Auto" s:Motion.Reveal="0">
+                                    <TextBlock Classes="body" Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Column="1" Classes="danger" Content="{s:Tr Common.Remove}" Margin="12,0,0,0"
+                                            CommandParameter="{Binding}"
+                                            Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).RemoveFolderCommand}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button HorizontalAlignment="Left" Content="{s:Tr Settings.AddFolder}"
+                            Command="{Binding AddFolderCommand}" />
+                </StackPanel>
+            </Border>
+
+            <!-- single files -->
+            <Border Classes="panel" s:Motion.Reveal="2">
+                <StackPanel Spacing="14">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="heading" Text="{s:Tr Settings.Files}" />
+                        <TextBlock Classes="muted" Text="{s:Tr Settings.FilesHint}" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding Files}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Grid ColumnDefinitions="*,Auto" s:Motion.Reveal="0">
+                                    <TextBlock Classes="body" Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Column="1" Classes="danger" Content="{s:Tr Common.Remove}" Margin="12,0,0,0"
+                                            CommandParameter="{Binding}"
+                                            Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).RemoveFileCommand}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- look and behaviour -->
+            <Border Classes="panel" s:Motion.Reveal="3">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="heading" Text="{s:Tr Settings.General}" />
+
+                    <Grid ColumnDefinitions="*,260">
+                        <TextBlock Classes="body" Text="{s:Tr Settings.Language}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding LanguageNames}" SelectedIndex="{Binding LanguageIndex}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,260">
+                        <TextBlock Classes="body" Text="{s:Tr Settings.Theme}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding ThemeNames}" SelectedIndex="{Binding ThemeIndex}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,260">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Classes="body" Text="{s:Tr Settings.Glyphs}" />
+                            <TextBlock Classes="muted" Text="{s:Tr Settings.GlyphsHint}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding GlyphNames}" SelectedIndex="{Binding GlyphIndex}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Classes="body" Text="{s:Tr Settings.PlayInside}" />
+                            <TextBlock Classes="muted" Text="{s:Tr Settings.PlayInsideHint}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Theme="{StaticResource XemuSwitch}" IsChecked="{Binding PlayInside}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="body" Text="{s:Tr Settings.CheckUpdates}" />
+                        <ToggleButton Grid.Column="1" Theme="{StaticResource XemuSwitch}" IsChecked="{Binding CheckUpdates}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Classes="body" Text="{Binding Updater.VersionText}" />
+                            <TextBlock Classes="muted" Text="{Binding Updater.StatusText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{s:Tr Update.Check}" Margin="12,0,0,0"
+                                Command="{Binding Updater.CheckCommand}" />
+                        <Button Grid.Column="2" Content="{s:Tr Update.Now}" Margin="12,0,0,0"
+                                IsVisible="{Binding Updater.HasUpdate}" s:Motion.RevealOnShow="True"
+                                Command="{Binding Updater.UpdateCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+
+            <!-- Cloud sync -->
+            <Border Classes="panel" Padding="20">
+                <StackPanel Spacing="14">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="heading" Text="{s:Tr Cloud.Title}" />
+                        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{s:Tr Cloud.Hint}" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding Cloud.Providers}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CloudProvider">
+                                <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,4">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Classes="body" Text="{Binding Name}" />
+                                        <TextBlock Classes="muted" Text="{Binding State}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="{s:Tr Cloud.SignIn}" Classes="primary"
+                                            IsVisible="{Binding CanSignIn}"
+                                            Command="{Binding $parent[ItemsControl].((vm:CloudSyncViewModel)DataContext).SignInCommand}"
+                                            CommandParameter="{Binding}" />
+                                    <Button Grid.Column="2" Content="{s:Tr Cloud.SignOut}" Margin="12,0,0,0"
+                                            IsVisible="{Binding IsSignedIn}"
+                                            Command="{Binding $parent[ItemsControl].((vm:CloudSyncViewModel)DataContext).SignOutCommand}"
+                                            CommandParameter="{Binding}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Cloud.IsOn}">
+                        <TextBlock Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Cloud.StatusText}" />
+                        <Button Grid.Column="1" Content="{s:Tr Cloud.SyncNow}" IsEnabled="{Binding Cloud.CanSync}"
+                                Command="{Binding Cloud.SyncCommand}" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding Cloud.HasConflict}"
+                                s:Motion.RevealOnShow="True">
+                        <Button Classes="primary" Content="{s:Tr Cloud.KeepThis}" Command="{Binding Cloud.KeepThisCommand}" />
+                        <Button Content="{s:Tr Cloud.KeepCloud}" Command="{Binding Cloud.KeepCloudCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

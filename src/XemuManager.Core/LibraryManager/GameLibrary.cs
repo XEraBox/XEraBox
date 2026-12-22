@@ -52,7 +52,9 @@ public class GameLibrary(LibraryDatabase database)
             .OrderBy(g => g.Title)
             .AsEnumerable()
             .Select(g => new LibraryGame(
-                new XboxMetaData(PortablePath.Resolve(g.FilePath), g.ImageType, g.TitleId, g.Title, g.Region, g.Version, g.DiscNumber),
+                new XboxMetaData(PortablePath.Resolve(g.FilePath), g.ImageType, g.TitleId,
+                    g.ImageType == ImageType.Xbox360 ? X360Names.Cached(g.TitleId) ?? g.Title : g.Title,
+                    g.Region, g.Version, g.DiscNumber),
                 g.FileSize,
                 g.ModifiedAt,
                 g.IsMissing,

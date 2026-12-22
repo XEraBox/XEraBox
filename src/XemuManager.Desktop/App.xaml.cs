@@ -41,7 +41,7 @@ public partial class App : Application
 
 		return new Window(first)
 		{
-			Title = "Xemu Manager",
+			Title = "XEraBox",
 			// از این کوچک‌تر بشه، منو و کارت‌ها به هم می‌ریزن
 			MinimumWidth = 1100,
 			MinimumHeight = 650,

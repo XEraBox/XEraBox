@@ -9,7 +9,7 @@ using XemuManager.Core.Xemu;
 
 namespace XemuManager.Desktop.ViewModels;
 
-/// <summary>آپدیت خود Xemu Manager. یکی برای کل برنامه، تا دانلود با عوض شدن صفحه گم نشه</summary>
+/// <summary>آپدیت خود XEraBox. یکی برای کل برنامه، تا دانلود با عوض شدن صفحه گم نشه</summary>
 public partial class AppUpdateViewModel(AppUpdater updater, IAppInstaller installer, GameRunner runner)
     : ObservableObject
 {

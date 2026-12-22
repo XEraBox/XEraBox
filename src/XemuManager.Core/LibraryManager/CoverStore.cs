@@ -30,11 +30,11 @@ public class CoverStore(HttpClient http)
 
     /// <summary>Downloads the cover if we don't have one yet.</summary>
     /// <returns>The saved picture, or null if there is none or there is no connection.</returns>
-    public async Task<string?> GetAsync(string titleId, CancellationToken cancellationToken = default)
+    public async Task<string?> GetAsync(string titleId, bool xbox360 = false, CancellationToken cancellationToken = default)
     {
         if (Find(titleId) is { } saved)
             return saved;
-        if (NotAvailable.ContainsKey(titleId) || UrlFor(titleId) is not { } url)
+        if (NotAvailable.ContainsKey(titleId) || (xbox360 ? Url360(titleId) : UrlFor(titleId)) is not { } url)
             return null;
 
         try
@@ -81,6 +81,12 @@ public class CoverStore(HttpClient http)
     private string? FindCustom(string titleId) =>
         Directory.Exists(_directory)
             ? Directory.EnumerateFiles(_directory, titleId + ".custom-*").FirstOrDefault()
+            : null;
+
+    /// <summary>The front cover of an Xbox 360 game, from the x360db project (kept by Xenia Manager).</summary>
+    public static string? Url360(string titleId) =>
+        titleId.Length == 8 && titleId.All(Uri.IsHexDigit)
+            ? $"https://raw.githubusercontent.com/xenia-manager/x360db/main/titles/{titleId.ToUpperInvariant()}/artwork/boxart.jpg"
             : null;
 
     /// <summary>

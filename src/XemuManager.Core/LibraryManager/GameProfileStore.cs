@@ -20,7 +20,12 @@ public class GameProfileStore(LibraryDatabase database)
     public Dictionary<string, GameProfile> LoadAll()
     {
         using var db = database.Open();
-        return db.Profiles.ToDictionary(p => p.Key);
+        // A key that somehow got saved twice must not break the whole library: the one played longest wins
+        var profiles = new Dictionary<string, GameProfile>();
+        foreach (var profile in db.Profiles.AsEnumerable())
+            if (!profiles.TryGetValue(profile.Key, out var other) || profile.PlayedSeconds > other.PlayedSeconds)
+                profiles[profile.Key] = profile;
+        return profiles;
     }
 
     public void Save(GameProfile profile)
@@ -36,6 +41,12 @@ public class GameProfileStore(LibraryDatabase database)
     /// <returns>The game's own settings, or null if it never had any.</returns>
     public static GameSettings? SettingsOf(GameProfile profile) =>
         profile.SettingsJson is null ? null : JsonSerializer.Deserialize<GameSettings>(profile.SettingsJson);
+
+    /// <returns>The Xbox 360 game's own Xenia settings, or null if it never had any.</returns>
+    public static XeniaGameSettings? XeniaSettingsOf(GameProfile profile) =>
+        profile.SettingsJson is null ? null : JsonSerializer.Deserialize<XeniaGameSettings>(profile.SettingsJson);
+
+    public static string ToJson(XeniaGameSettings settings) => JsonSerializer.Serialize(settings);
 
     public static string ToJson(GameSettings settings) => JsonSerializer.Serialize(settings);
 }

@@ -7,9 +7,12 @@ namespace XemuManager.Core.Xemu;
 /// Starts a game with its settings and counts how long it was played.
 /// One game runs at a time, because two xemu instances can't share the hard disk image.
 /// </summary>
-public class GameRunner(XemuLauncher launcher, XemuConfig config, GameProfileStore profiles)
+public class GameRunner(XemuLauncher launcher, XeniaLauncher xenia, XemuConfig config, GameProfileStore profiles)
 {
     private Task<int>? _running;
+
+    /// <summary>Raised with the process id as soon as xemu has been started.</summary>
+    public event Action<int>? Started;
 
     public bool IsRunning => _running is { IsCompleted: false };
 
@@ -21,11 +24,15 @@ public class GameRunner(XemuLauncher launcher, XemuConfig config, GameProfileSto
 
         var key = GameProfileStore.KeyOf(game);
         var profile = profiles.Load(key);
-        var ownSettings = profile.UseGlobal ? null : GameProfileStore.SettingsOf(profile);
+        var ownSettings = profile.UseGlobal || game.IsXbox360 ? null : GameProfileStore.SettingsOf(profile);
 
-        var process = launcher.Launch(game,
-            configPath: config.Prepare(key, ownSettings),
-            extraArguments: CommandLine.Split(ownSettings?.ExtraArguments));
+        var process = game.IsXbox360
+            ? xenia.Launch(game, profile.UseGlobal ? null : GameProfileStore.XeniaSettingsOf(profile)?.ToArguments())
+            : launcher.Launch(game,
+                configPath: config.Prepare(key, ownSettings),
+                extraArguments: CommandLine.Split(ownSettings?.ExtraArguments));
+
+        Started?.Invoke(process.Id);
 
         profile.LastPlayedUtc = DateTime.UtcNow;
         profiles.Save(profile);

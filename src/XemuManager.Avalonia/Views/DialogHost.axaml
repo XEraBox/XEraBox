@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="XemuManager.Ui.Views.DialogHost"
+             IsVisible="False">
+
+    <UserControl.Styles>
+        <Style Selector="Border#Scrim">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border#Card">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="RenderTransform" Value="scale(0.92) translateY(12px)" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.22" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.26" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector=":is(UserControl).open Border#Scrim">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector=":is(UserControl).open Border#Card">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="RenderTransform" Value="none" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <Border x:Name="Scrim" Background="{DynamicResource XScrim}" />
+
+        <Border x:Name="Card" Classes="panel" Width="460" Padding="24" HorizontalAlignment="Center"
+                VerticalAlignment="Center" RenderTransformOrigin="50%,50%"
+                BoxShadow="0 24 60 0 #80000000">
+            <StackPanel Spacing="14">
+                <TextBlock x:Name="TitleText" Classes="heading" FontSize="18" TextWrapping="Wrap" />
+                <TextBlock x:Name="MessageText" Classes="body" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,8,0,0">
+                    <Button x:Name="NoButton" Click="OnNo" />
+                    <Button x:Name="YesButton" Classes="primary" Click="OnYes" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Panel>
+</UserControl>

@@ -23,13 +23,13 @@
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 
 		<!-- Display name -->
-		<ApplicationTitle>Xemu Manager</ApplicationTitle>
+		<ApplicationTitle>XEraBox</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>io.github.xemumanager.app</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>0.2.1</ApplicationDisplayVersion>
+		<ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
 		<ApplicationVersion>3</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->

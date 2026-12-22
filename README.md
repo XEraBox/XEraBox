@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="assets/logo/xemu-manager.png" alt="Xemu Manager logo" width="140">
+  <img src="assets/logo/xemu-manager.png" alt="XEraBox logo" width="140">
 </p>
 
-<h1 align="center">Xemu Manager</h1>
+<h1 align="center">XEraBox</h1>
 
 <p align="center">A game library and launcher for <a href="https://xemu.app">xemu</a>, the original Xbox emulator.</p>
 
 <p align="center"><a href="https://github.com/xemu-manager/xemu-manager/releases">Download</a> · <a href="https://xemu-manager.github.io">Website</a> · <a href="ROADMAP.md">Roadmap</a></p>
 
-xemu is a great emulator, but it has no game library: you pick a disc image through a file dialog every time, and its settings are the same for every game. Xemu Manager puts your games in one place, with box art, and starts them with one click.
+xemu is a great emulator, but it has no game library: you pick a disc image through a file dialog every time, and its settings are the same for every game. XEraBox puts your games in one place, with box art, and starts them with one click.
 
 > **Status:** early development.
 
@@ -48,7 +48,7 @@ xemu is a great emulator, but it has no game library: you pick a disc image thro
 
 ## Languages
 
-English, فارسی, العربية, Deutsch, Español, Français, Italiano, Português (Brasil), Русский and 简体中文. Missing yours, or found a mistake? It's a single text file: see [Translating Xemu Manager](docs/TRANSLATING.md).
+English, فارسی, العربية, Deutsch, Español, Français, Italiano, Português (Brasil), Русский and 简体中文. Missing yours, or found a mistake? It's a single text file: see [Translating XEraBox](docs/TRANSLATING.md).
 
 ## Building from source
 
@@ -82,9 +82,9 @@ Built with C#, .NET MAUI, CommunityToolkit.Mvvm and Entity Framework Core with S
 
 ## Legal
 
-Xemu Manager does **not** include or download any copyrighted Microsoft files (MCPX boot ROM, BIOS, dashboard) or games. You must dump these from hardware you own. Game names and box art belong to their owners.
+XEraBox does **not** include or download any copyrighted Microsoft files (MCPX boot ROM, BIOS, dashboard) or games. You must dump these from hardware you own. Game names and box art belong to their owners.
 
-Xemu Manager is an independent community project and is not affiliated with the xemu project or Microsoft.
+XEraBox is an independent community project and is not affiliated with the xemu project or Microsoft.
 
 ## License
 

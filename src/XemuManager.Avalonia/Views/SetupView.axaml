@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:XemuManager.Ui.Services"
+             xmlns:vm="clr-namespace:XemuManager.Ui.ViewModels"
+             x:Class="XemuManager.Ui.Views.SetupView"
+             x:DataType="vm:SetupViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="32,24" Spacing="16">
+
+            <StackPanel Spacing="4" s:Motion.Reveal="0">
+                <TextBlock Classes="title" Text="{s:Tr Nav.SystemFiles}" />
+                <TextBlock Classes="muted" Text="{Binding Summary}" />
+            </StackPanel>
+
+            <!-- One card is written, it repeats for the three files -->
+            <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="16" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SystemFileItem">
+                        <Border Classes="panel" s:Motion.Reveal="1">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="heading" Text="{Binding Title}" />
+                                    <!-- Yellow means needed; green when it is ready -->
+                                    <Border Grid.Column="1" Classes="badge" Classes.warning="{Binding !IsReady}">
+                                        <TextBlock Text="{Binding StatusText}" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock Classes="muted" Text="{Binding Hint}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="body" Text="{Binding PathText}" TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Column="1" Content="{s:Tr Setup.ChooseFile}" Margin="12,0,0,0"
+                                            CommandParameter="{Binding}"
+                                            Command="{Binding $parent[UserControl].((vm:SetupViewModel)DataContext).ChooseCommand}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border Classes="panel" Background="{DynamicResource XNotice}" BorderBrush="{DynamicResource XNoticeLine}"
+                    s:Motion.Reveal="3">
+                <TextBlock Classes="body" Text="{s:Tr Setup.Notice}" TextWrapping="Wrap" />
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

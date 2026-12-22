@@ -5,10 +5,10 @@ using XemuManager.Core.DownloadManager.ReleaseManager;
 
 namespace XemuManager.Core;
 
-/// <summary>A newer version of Xemu Manager and its installer.</summary>
+/// <summary>A newer version of XEraBox and its installer.</summary>
 public record AppRelease(Version Version, GitHubAsset Installer);
 
-/// <summary>Finds and downloads new versions of Xemu Manager from its GitHub releases.</summary>
+/// <summary>Finds and downloads new versions of XEraBox from its GitHub releases.</summary>
 public class AppUpdater(IGitHubReleaseManager releases, IFileDownloader downloader)
 {
     private const string Owner = "xemu-manager";

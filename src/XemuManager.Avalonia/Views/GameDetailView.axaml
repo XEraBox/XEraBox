@@ -1,0 +1,205 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:XemuManager.Ui.Services"
+             xmlns:vm="clr-namespace:XemuManager.Ui.ViewModels"
+             x:Class="XemuManager.Ui.Views.GameDetailView"
+             x:DataType="vm:GameDetailViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="StackPanel.sections">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.25" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="StackPanel.sections.off">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- The four shapes of a settings row; only the control on the right differs -->
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:ToggleSetting">
+            <Grid ColumnDefinitions="*,260">
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Classes="body" Text="{Binding Title}" />
+                    <TextBlock Classes="hint" Text="{Binding Hint}" />
+                </StackPanel>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource XemuSwitch}" IsChecked="{Binding Value}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate DataType="vm:ChoiceSetting">
+            <Grid ColumnDefinitions="*,260">
+                <StackPanel Spacing="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Classes="body" Text="{Binding Title}" />
+                    <TextBlock Classes="hint" Text="{Binding Hint}" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Labels}" SelectedIndex="{Binding Index}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate DataType="vm:TextSetting">
+            <Grid ColumnDefinitions="*,260">
+                <StackPanel Spacing="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Classes="body" Text="{Binding Title}" />
+                    <TextBlock Classes="hint" Text="{Binding Hint}" />
+                </StackPanel>
+                <TextBox Grid.Column="1" Classes="field" Text="{Binding Value}" Watermark="{Binding Placeholder}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate DataType="vm:SliderSetting">
+            <Grid ColumnDefinitions="*,260">
+                <StackPanel Spacing="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Classes="body" Text="{Binding Title}" />
+                    <TextBlock Classes="hint" Text="{Binding Hint}" />
+                </StackPanel>
+                <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Value}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Panel>
+
+        <!-- The cover of this game, blurred, behind the top of the page -->
+        <Panel Height="380" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Image Source="{Binding Game.CoverImage, Converter={x:Static s:PathToBitmapConverter.Instance}, ConverterParameter=blur}"
+                   Stretch="UniformToFill" Opacity="0.30" s:Motion.RevealOnShow="True"
+                   RenderOptions.BitmapInterpolationMode="HighQuality" />
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0" Color="#00000000" />
+                        <GradientStop Offset="1" Color="{DynamicResource XBackgroundColor}" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+        </Panel>
+
+        <ScrollViewer>
+            <StackPanel Margin="32,20" Spacing="24">
+
+                <Button Classes="chip" Content="{s:Tr Detail.Back}" HorizontalAlignment="Left"
+                        Command="{Binding BackCommand}" s:Motion.Reveal="0" />
+
+                <!-- 1. cover and details -->
+                <Grid ColumnDefinitions="180,*" s:Motion.Reveal="1">
+
+                    <StackPanel Spacing="8">
+                        <Border Height="250" CornerRadius="12" ClipToBounds="True"
+                                Background="{Binding Game.Cover}" BoxShadow="{DynamicResource XCardShadowHover}">
+                            <Grid>
+                                <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+                                    <TextBlock Text="{Binding Game.Region}" FontSize="11" FontWeight="Bold" Foreground="White" />
+                                    <TextBlock Grid.Row="2" Text="{Binding Game.ShortName}" FontSize="22" FontWeight="Bold"
+                                               Foreground="White" TextWrapping="Wrap" />
+                                </Grid>
+                                <Border CornerRadius="12" Background="{DynamicResource XSurface}" IsVisible="{Binding Game.HasCover}"/>
+<Border CornerRadius="12" IsVisible="{Binding Game.HasCover}">
+                                                <Border.Background>
+                                                    <ImageBrush Stretch="Uniform" Source="{Binding Game.CoverImage, Converter={x:Static s:PathToBitmapConverter.Instance}}" />
+                                                </Border.Background>
+                                            </Border>
+                            </Grid>
+                        </Border>
+                        <Button Content="{s:Tr Detail.ChangeCover}" HorizontalAlignment="Stretch"
+                                Command="{Binding ChangeCoverCommand}" />
+                        <Button Content="{s:Tr Detail.DefaultCover}" HorizontalAlignment="Stretch"
+                                IsVisible="{Binding HasCustomCover}" s:Motion.RevealOnShow="True"
+                                Command="{Binding ResetCoverCommand}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="14" Margin="28,0,0,0">
+
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="{Binding Game.Title}" FontSize="32" FontWeight="Bold"
+                                       Foreground="{DynamicResource XText}" VerticalAlignment="Center" />
+                            <Button Classes="square" Content="{Binding FavoriteText}" Foreground="{DynamicResource XAccentText}"
+                                    Command="{Binding ToggleFavoriteCommand}" />
+                        </StackPanel>
+
+                        <TextBlock Classes="muted" Text="{Binding Game.Game.FilePath}" TextTrimming="CharacterEllipsis" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button Classes="primary" Width="120" Content="{s:Tr Library.Play}" Command="{Binding PlayCommand}" />
+                            <Button Content="{s:Tr Detail.ShowFile}" Command="{Binding ShowFileCommand}" />
+                            <Button Classes="danger" Content="{s:Tr Common.Remove}" Command="{Binding RemoveCommand}" />
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="*,*,*,*">
+                            <Border Classes="panel stat" Margin="0,0,6,0">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="hint" Text="{s:Tr Detail.PlayTime}" />
+                                    <TextBlock Classes="heading" FontSize="18" Text="{Binding PlayTimeText}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Classes="panel stat" Margin="6,0">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="hint" Text="{s:Tr Detail.LastPlayed}" />
+                                    <TextBlock Classes="heading" FontSize="18" Text="{Binding LastPlayedText}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Classes="panel stat" Margin="6,0">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="hint" Text="{s:Tr Detail.FileSize}" />
+                                    <TextBlock Classes="heading" FontSize="18" Text="{Binding Game.Info}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="3" Classes="panel stat" Margin="6,0,0,0">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="hint" Text="Title ID" />
+                                    <TextBlock Classes="heading" FontSize="18" Text="{Binding Game.Game.TitleId}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                    </StackPanel>
+                </Grid>
+
+                <!-- 2. global settings or this game's own -->
+                <Border Classes="panel" s:Motion.Reveal="2">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="body" FontWeight="Bold" Text="{s:Tr Detail.UseGlobal}" />
+                            <TextBlock Classes="muted" Text="{s:Tr Detail.UseGlobalHint}" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Theme="{StaticResource XemuSwitch}" IsChecked="{Binding UseGlobal}" />
+                    </Grid>
+                </Border>
+
+                <!-- 3. a box for every group, a row for every setting -->
+                <ItemsControl ItemsSource="{Binding Sections}" IsEnabled="{Binding UsesOwnSettings}" Classes="sections"
+                              s:Motion.Reveal="3">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="24" Classes="sections" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SettingSection">
+                            <Border Classes="panel">
+                                <StackPanel Spacing="16">
+                                    <TextBlock Classes="heading" Text="{Binding Title}" />
+                                    <ItemsControl ItemsSource="{Binding Items}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="16" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- 4. buttons at the bottom -->
+                <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" Margin="0,0,0,12">
+                    <Button Content="{s:Tr Detail.Reset}" Command="{Binding ResetCommand}" />
+                    <Button Classes="primary" Content="{Binding SaveText}" Command="{Binding SaveCommand}" />
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Panel>
+</UserControl>

@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:XemuManager.Ui.Services"
+             xmlns:vm="clr-namespace:XemuManager.Ui.ViewModels"
+             x:Class="XemuManager.Ui.Views.EmulatorView"
+             x:DataType="vm:EmulatorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="32,24" Spacing="20">
+
+            <!-- 1. title -->
+            <StackPanel Spacing="4" s:Motion.Reveal="0">
+                <TextBlock Classes="title" Text="{s:Tr Nav.Emulator}" />
+                <TextBlock Classes="muted" Text="{s:Tr Emulator.Subtitle}" />
+            </StackPanel>
+
+            <!-- 2. status and the install button -->
+            <Border Classes="panel" s:Motion.Reveal="1">
+                <StackPanel Spacing="16">
+
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <StackPanel Spacing="4" VerticalAlignment="Center">
+                            <TextBlock Classes="heading" FontSize="18" Text="{Binding VersionText}" />
+                            <TextBlock Classes="muted" Text="{Binding LatestText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" IsVisible="{Binding IsInstalled}" Content="{s:Tr Emulator.OpenFolder}"
+                                Margin="12,0,0,0" Command="{Binding OpenFolderCommand}" />
+                        <Button Grid.Column="2" Classes="primary" Content="{Binding InstallText}"
+                                Margin="12,0,0,0" Command="{Binding InstallCommand}" />
+                    </Grid>
+
+                    <!-- Only while downloading -->
+                    <Grid IsVisible="{Binding IsDownloading}" ColumnDefinitions="*,Auto" s:Motion.RevealOnShow="True">
+                        <StackPanel Spacing="6" VerticalAlignment="Center">
+                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}">
+                                <ProgressBar.Transitions>
+                                    <Transitions>
+                                        <DoubleTransition Property="Value" Duration="0:0:0.3" Easing="CubicEaseOut" />
+                                    </Transitions>
+                                </ProgressBar.Transitions>
+                            </ProgressBar>
+                            <TextBlock Classes="hint" Text="{Binding ProgressText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{s:Tr Common.Cancel}" Margin="16,0,0,0"
+                                Command="{Binding CancelInstallCommand}" />
+                    </Grid>
+
+                </StackPanel>
+            </Border>
+
+            <!-- 3. where it is installed -->
+            <Border Classes="panel" s:Motion.Reveal="2">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="heading" Text="{s:Tr Emulator.InstallLocation}" />
+                        <TextBlock Classes="muted" Text="{Binding InstallDirectory}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{s:Tr Emulator.ChangeFolder}" Margin="12,0,0,0"
+                            Command="{Binding ChangeFolderCommand}" />
+                </Grid>
+            </Border>
+
+            <!-- 4. Xenia, for Xbox 360 games -->
+            <Border Classes="panel" s:Motion.Reveal="3">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="heading" Text="{s:Tr Xenia.Title}" />
+                        <TextBlock Classes="muted" Text="{s:Tr Xenia.Hint}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" Text="{Binding XeniaText}" />
+                        <TextBlock Classes="hint" Text="{Binding XeniaStatus}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top" Margin="12,0,0,0">
+                        <Button Content="{s:Tr Xenia.Choose}" Command="{Binding ChooseXeniaCommand}" />
+                        <Button Classes="primary" Content="{s:Tr Xenia.Install}" Command="{Binding InstallXeniaCommand}"
+                                IsEnabled="{Binding !XeniaBusy}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

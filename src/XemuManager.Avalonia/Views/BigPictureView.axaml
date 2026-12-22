@@ -1,0 +1,203 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:XemuManager.Ui.Services"
+             xmlns:vm="clr-namespace:XemuManager.Ui.ViewModels"
+             x:Class="XemuManager.Ui.Views.BigPictureView"
+             x:DataType="vm:BigPictureViewModel"
+             Focusable="True">
+
+    <UserControl.Styles>
+        <!-- Shelf items: no default selection colour; the chosen cover grows and glows instead -->
+        <Style Selector="ListBox#Shelf ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="14,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+            <Setter Property="RenderTransform" Value="scale(0.92)" />
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.28" Easing="CubicEaseOut" />
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.28" />
+                </Transitions>
+            </Setter>
+            <Style Selector="^:selected">
+                <Setter Property="RenderTransform" Value="scale(1.12)" />
+                <Setter Property="Opacity" Value="1" />
+            </Style>
+            <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
+        </Style>
+        <Style Selector="ListBox#Shelf ListBoxItem /template/ Border#Frame">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.25" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.tab">
+            <Setter Property="Padding" Value="22,10" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.2" />
+                </Transitions>
+            </Setter>
+            <Style Selector="^.active">
+                <Setter Property="Background" Value="{DynamicResource XAccent}" />
+            </Style>
+        </Style>
+        <Style Selector="Border.glyph">
+            <Setter Property="MinWidth" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel Background="#0A0F0B">
+
+        <!-- The chosen game's cover, tiny and stretched so it is blurred, dim, and fading from game to game -->
+        <TransitioningContentControl Content="{Binding Library.SelectedGame.CoverImage}" IsHitTestVisible="False">
+            <TransitioningContentControl.PageTransition>
+                <CrossFade Duration="0:0:0.7" />
+            </TransitioningContentControl.PageTransition>
+            <TransitioningContentControl.ContentTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <Image Source="{Binding, Converter={x:Static s:PathToBitmapConverter.Instance}, ConverterParameter=blur}"
+                           Stretch="UniformToFill" Opacity="0.55" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                </DataTemplate>
+            </TransitioningContentControl.ContentTemplate>
+        </TransitioningContentControl>
+        <Border IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Offset="0" Color="#B0000000" />
+                    <GradientStop Offset="0.5" Color="#50000000" />
+                    <GradientStop Offset="1" Color="#E6000000" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="64,36,64,28">
+
+            <!-- Top: name, lists, clock -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="XEraBox" FontSize="22" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Library.Filters}" HorizontalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="10" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FilterChip">
+                            <Border Classes="tab" Classes.active="{Binding IsActive}" IsVisible="{Binding !IsWarning}">
+                                <TextBlock Text="{Binding Text}" FontSize="18" Foreground="White" />
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Grid.Column="2" x:Name="Clock" FontSize="20" Foreground="#CCFFFFFF" VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- The shelf: one row of big covers -->
+            <ListBox Grid.Row="1" x:Name="Shelf" ItemsSource="{Binding Library.Games}"
+                     SelectedItem="{Binding Library.SelectedGame, Mode=TwoWay}"
+                     Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
+                     ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Margin="70,50" /></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GameCard">
+                        <Border Width="250" Height="352" CornerRadius="14" ClipToBounds="True"
+                                Background="{Binding Cover}" Opacity="{Binding CoverOpacity}"
+                                BoxShadow="0 18 40 0 #99000000" DoubleTapped="OnCoverDoubleTapped">
+                            <Grid>
+                                <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+                                    <TextBlock Text="{Binding Region}" FontSize="13" FontWeight="Bold" Foreground="White" />
+                                    <TextBlock Grid.Row="2" Text="{Binding ShortName}" FontSize="22" FontWeight="Bold"
+                                               Foreground="White" TextWrapping="Wrap" />
+                                </Grid>
+                                <Border CornerRadius="14" Background="{DynamicResource XSurface}" IsVisible="{Binding HasCover}"/>
+<Border CornerRadius="14" IsVisible="{Binding HasCover}">
+                                                <Border.Background>
+                                                    <ImageBrush Stretch="Uniform" Source="{Binding CoverImage, Converter={x:Static s:PathToBitmapConverter.Instance}}" />
+                                                </Border.Background>
+                                            </Border>
+                                <Border VerticalAlignment="Top" HorizontalAlignment="Right" Margin="12" Width="34" Height="34"
+                                        CornerRadius="17" Background="#C0000000" IsVisible="{Binding IsFavorite}">
+                                    <TextBlock Text="★" FontSize="18" Foreground="#FFD60A" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock Grid.Row="1" Text="{s:Tr BP.Empty}" FontSize="22" Foreground="#CCFFFFFF"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Library.IsEmpty}" />
+
+            <!-- The chosen game -->
+            <StackPanel Grid.Row="2" Spacing="6" HorizontalAlignment="Center" Margin="0,8,0,26"
+                        DataContext="{Binding Library.SelectedGame}" x:DataType="vm:GameCard">
+                <TextBlock Text="{Binding Title}" FontSize="38" FontWeight="Bold" Foreground="White"
+                           HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Summary}" FontSize="18" Foreground="#B0FFFFFF" HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Bottom: what each button does -->
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="34" HorizontalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Panel VerticalAlignment="Center">
+                        <Image Width="40" Height="40" Source="{Binding Confirm.Image}" IsVisible="{Binding Confirm.HasImage}" />
+                        <Border Classes="glyph" Background="#26302A" IsVisible="{Binding Confirm.IsKey}">
+                            <TextBlock Text="{Binding Confirm.Text}" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                        </Border>
+                    </Panel>
+                    <TextBlock Text="{s:Tr BP.Play}" FontSize="18" Foreground="White" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Panel VerticalAlignment="Center">
+                        <Image Width="40" Height="40" Source="{Binding Favorite.Image}" IsVisible="{Binding Favorite.HasImage}" />
+                        <Border Classes="glyph" Background="#26302A" IsVisible="{Binding Favorite.IsKey}">
+                            <TextBlock Text="{Binding Favorite.Text}" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                        </Border>
+                    </Panel>
+                    <TextBlock Text="{s:Tr BP.Favorite}" FontSize="18" Foreground="White" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Panel VerticalAlignment="Center">
+                        <Image Width="40" Height="40" Source="{Binding PreviousTab.Image}" IsVisible="{Binding PreviousTab.HasImage}" />
+                        <Border Classes="glyph" Background="#26302A" IsVisible="{Binding PreviousTab.IsKey}">
+                            <TextBlock Text="{Binding PreviousTab.Text}" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                        </Border>
+                    </Panel>
+                    <Panel VerticalAlignment="Center">
+                        <Image Width="40" Height="40" Source="{Binding NextTab.Image}" IsVisible="{Binding NextTab.HasImage}" />
+                        <Border Classes="glyph" Background="#26302A" IsVisible="{Binding NextTab.IsKey}">
+                            <TextBlock Text="{Binding NextTab.Text}" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                        </Border>
+                    </Panel>
+                    <TextBlock Text="{s:Tr BP.Tabs}" FontSize="18" Foreground="White" VerticalAlignment="Center" Margin="4,0,0,0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Panel VerticalAlignment="Center">
+                        <Image Width="40" Height="40" Source="{Binding Back.Image}" IsVisible="{Binding Back.HasImage}" />
+                        <Border Classes="glyph" Background="#26302A" IsVisible="{Binding Back.IsKey}">
+                            <TextBlock Text="{Binding Back.Text}" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                        </Border>
+                    </Panel>
+                    <TextBlock Text="{s:Tr BP.Back}" FontSize="18" Foreground="White" VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Panel>
+</UserControl>

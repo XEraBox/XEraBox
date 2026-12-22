@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:XemuManager.Ui.Services"
+             xmlns:v="clr-namespace:XemuManager.Ui.Views"
+             xmlns:vm="clr-namespace:XemuManager.Ui.ViewModels"
+             x:Class="XemuManager.Ui.Views.MainView"
+             x:DataType="vm:MainViewModel">
+
+    <Grid ColumnDefinitions="232,*">
+
+        <v:Sidebar Grid.Column="0" />
+
+        <!-- One page at a time; moving between pages is animated -->
+        <TransitioningContentControl Grid.Column="1" Content="{Binding Nav.Content}" ClipToBounds="True">
+            <TransitioningContentControl.PageTransition>
+                <s:PageMotion />
+            </TransitioningContentControl.PageTransition>
+            <TransitioningContentControl.DataTemplates>
+                <DataTemplate DataType="vm:LibraryViewModel"><v:LibraryView /></DataTemplate>
+                <DataTemplate DataType="vm:GameDetailViewModel"><v:GameDetailView /></DataTemplate>
+                <DataTemplate DataType="vm:EmulatorViewModel"><v:EmulatorView /></DataTemplate>
+                <DataTemplate DataType="vm:SetupViewModel"><v:SetupView /></DataTemplate>
+                <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+            </TransitioningContentControl.DataTemplates>
+        </TransitioningContentControl>
+
+    </Grid>
+</UserControl>

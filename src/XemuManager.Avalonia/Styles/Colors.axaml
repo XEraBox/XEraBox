@@ -1,0 +1,70 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- All the colours of the app. Each has a dark and a light value; {DynamicResource Name} follows the theme. -->
+
+    <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="XBackgroundColor">#0F1311</Color>
+            <SolidColorBrush x:Key="XBackground" Color="#0F1311" />
+            <SolidColorBrush x:Key="XSidebar" Color="#0B0E0C" />
+            <SolidColorBrush x:Key="XSurface" Color="#151A17" />
+            <SolidColorBrush x:Key="XSurfaceHover" Color="#1A211D" />
+            <SolidColorBrush x:Key="XSelected" Color="#1C231F" />
+            <SolidColorBrush x:Key="XLine" Color="#29322D" />
+            <SolidColorBrush x:Key="XLineStrong" Color="#3A4640" />
+            <SolidColorBrush x:Key="XText" Color="#E9EFEA" />
+            <SolidColorBrush x:Key="XTextSoft" Color="#B7C2BA" />
+            <SolidColorBrush x:Key="XTextMuted" Color="#9AA79F" />
+            <SolidColorBrush x:Key="XAccent" Color="#107C10" />
+            <SolidColorBrush x:Key="XAccentHover" Color="#1A9B1A" />
+            <SolidColorBrush x:Key="XAccentPressed" Color="#0C650C" />
+            <SolidColorBrush x:Key="XAccentText" Color="#5DC21E" />
+            <SolidColorBrush x:Key="XOnAccent" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="XAccentSoft" Color="#12300F" />
+            <SolidColorBrush x:Key="XNotice" Color="#0F240E" />
+            <SolidColorBrush x:Key="XNoticeLine" Color="#1F5C1B" />
+            <SolidColorBrush x:Key="XWarning" Color="#FF7A59" />
+            <SolidColorBrush x:Key="XWarningSoft" Color="#3A1C14" />
+            <SolidColorBrush x:Key="XDanger" Color="#F28B82" />
+            <SolidColorBrush x:Key="XScrim" Color="#99000000" />
+            <Color x:Key="XGlow">#5DC21E</Color>
+            <BoxShadows x:Key="XCardShadow">0 6 18 0 #66000000</BoxShadows>
+            <BoxShadows x:Key="XCardShadowHover">0 14 30 0 #99000000</BoxShadows>
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="XBackgroundColor">#F4F7F4</Color>
+            <SolidColorBrush x:Key="XBackground" Color="#F4F7F4" />
+            <SolidColorBrush x:Key="XSidebar" Color="#E8EDE9" />
+            <SolidColorBrush x:Key="XSurface" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="XSurfaceHover" Color="#F1F5F2" />
+            <SolidColorBrush x:Key="XSelected" Color="#D6E0D8" />
+            <SolidColorBrush x:Key="XLine" Color="#D5DDD7" />
+            <SolidColorBrush x:Key="XLineStrong" Color="#B4C1B8" />
+            <SolidColorBrush x:Key="XText" Color="#141A16" />
+            <SolidColorBrush x:Key="XTextSoft" Color="#3F4B43" />
+            <SolidColorBrush x:Key="XTextMuted" Color="#5A675E" />
+            <SolidColorBrush x:Key="XAccent" Color="#107C10" />
+            <SolidColorBrush x:Key="XAccentHover" Color="#1A9B1A" />
+            <SolidColorBrush x:Key="XAccentPressed" Color="#0C650C" />
+            <SolidColorBrush x:Key="XAccentText" Color="#0E6B0E" />
+            <SolidColorBrush x:Key="XOnAccent" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="XAccentSoft" Color="#DCEFDC" />
+            <SolidColorBrush x:Key="XNotice" Color="#EAF6EA" />
+            <SolidColorBrush x:Key="XNoticeLine" Color="#A9D5A9" />
+            <SolidColorBrush x:Key="XWarning" Color="#B23A1C" />
+            <SolidColorBrush x:Key="XWarningSoft" Color="#FFE3DB" />
+            <SolidColorBrush x:Key="XDanger" Color="#B3261E" />
+            <SolidColorBrush x:Key="XScrim" Color="#66000000" />
+            <Color x:Key="XGlow">#107C10</Color>
+            <BoxShadows x:Key="XCardShadow">0 4 14 0 #26000000</BoxShadows>
+            <BoxShadows x:Key="XCardShadowHover">0 12 26 0 #40000000</BoxShadows>
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+
+    <SolidColorBrush x:Key="XUpdate" Color="#FFD60A" />
+
+</ResourceDictionary>

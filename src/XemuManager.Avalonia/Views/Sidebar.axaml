@@ -1,0 +1,117 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:XemuManager.Ui.Services"
+             xmlns:vm="clr-namespace:XemuManager.Ui.ViewModels"
+             x:Class="XemuManager.Ui.Views.Sidebar"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border.menu">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <!-- Always reserve the border, so the item does not change size (and flicker) when it gets focus -->
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource XSurfaceHover}" />
+            </Style>
+        </Style>
+        <Style Selector="Border.menu:focus-visible">
+            <Setter Property="Background" Value="{DynamicResource XSurfaceHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource XAccent}" />
+        </Style>
+        <Style Selector="Border.menu TextBlock.label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource XTextSoft}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.2" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.menu Path.icon">
+            <Setter Property="Stroke" Value="{DynamicResource XTextSoft}" />
+            <Setter Property="StrokeThickness" Value="1.5" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Stroke" Duration="0:0:0.2" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.menu.active TextBlock.label">
+            <Setter Property="Foreground" Value="{DynamicResource XText}" />
+        </Style>
+        <Style Selector="Border.menu.active Path.icon">
+            <Setter Property="Stroke" Value="{DynamicResource XAccentText}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource XSidebar}" Padding="12,16">
+        <Panel VerticalAlignment="Top">
+
+            <!-- The lit background slides from one menu item to the next -->
+            <Border x:Name="Pill" Height="40" CornerRadius="8" VerticalAlignment="Top"
+                    Background="{DynamicResource XSelected}" RenderTransform="none">
+                <Border.Transitions>
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.32" Easing="CubicEaseOut" />
+                    </Transitions>
+                </Border.Transitions>
+            </Border>
+
+            <StackPanel Spacing="4">
+
+                <Border x:Name="LibraryItem" Classes="menu" Focusable="True" Tag="Library" Tapped="OnItemTapped" s:Motion.Reveal="0">
+                    <Grid ColumnDefinitions="20,*,Auto" Margin="12,0">
+                        <Path Classes="icon" Data="M 3,3 H 10 V 10 H 3 Z M 14,3 H 21 V 10 H 14 Z M 14,14 H 21 V 21 H 14 Z M 3,14 H 10 V 21 H 3 Z" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{s:Tr Nav.Library}" Margin="12,0,0,0" />
+                    </Grid>
+                </Border>
+
+                <Border x:Name="EmulatorItem" Classes="menu" Focusable="True" Tag="Emulator" Tapped="OnItemTapped" s:Motion.Reveal="1">
+                    <Grid ColumnDefinitions="20,*,Auto" Margin="12,0">
+                        <Path Classes="icon" Data="M 4,4 H 20 V 20 H 4 Z M 9,9 H 15 V 15 H 9 Z M 9,1 V 4 M 15,1 V 4 M 9,20 V 23 M 15,20 V 23 M 20,9 H 23 M 20,14 H 23 M 1,9 H 4 M 1,14 H 4" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{s:Tr Nav.Emulator}" Margin="12,0,0,0" />
+                    </Grid>
+                </Border>
+
+                <Border x:Name="SetupItem" Classes="menu" Focusable="True" Tag="Setup" Tapped="OnItemTapped" s:Motion.Reveal="2">
+                    <Grid ColumnDefinitions="20,*,Auto" Margin="12,0">
+                        <Path Classes="icon" Data="M 22,12 H 2 M 5.5,5 H 18.5 L 22,12 V 20 H 2 V 12 Z M 6,16 H 7 M 10,16 H 11" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{s:Tr Nav.SystemFiles}" Margin="12,0,0,0" />
+                    </Grid>
+                </Border>
+
+                <Border x:Name="SettingsItem" Classes="menu" Focusable="True" Tag="Settings" Tapped="OnItemTapped" s:Motion.Reveal="3">
+                    <Grid ColumnDefinitions="20,*,Auto" Margin="12,0">
+                        <Path Classes="icon" Data="M 4,21 V 14 M 4,10 V 3 M 12,21 V 12 M 12,8 V 3 M 20,21 V 16 M 20,12 V 3 M 1,14 H 7 M 9,8 H 15 M 17,16 H 23" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{s:Tr Nav.Settings}" Margin="12,0,0,0" />
+                        <!-- Yellow pill: only when a new version has been found -->
+                        <Border Grid.Column="2" x:Name="UpdateBadge" IsVisible="{Binding Updates.HasUpdate}"
+                                Background="{DynamicResource XUpdate}" CornerRadius="9" Height="18" Padding="8,0"
+                                VerticalAlignment="Center" s:Motion.RevealOnShow="True">
+                            <TextBlock Text="{s:Tr Nav.NewUpdate}" FontSize="10" FontWeight="Bold"
+                                       VerticalAlignment="Center" Foreground="Black" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+
+                <!-- Opens the full-screen, pad-friendly library -->
+                <Border x:Name="BigPictureItem" Classes="menu" Focusable="True" Tag="BigPicture" Tapped="OnItemTapped" s:Motion.Reveal="4" Margin="0,16,0,0">
+                    <Grid ColumnDefinitions="20,*,Auto" Margin="12,0">
+                        <Path Classes="icon" Data="M 2,6 H 22 V 18 H 2 Z M 6,12 H 10 M 8,10 V 14 M 15,11 H 16 M 17,13 H 18" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{s:Tr BP.Open}" Margin="12,0,0,0" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Panel>
+    </Border>
+</UserControl>

@@ -1,7 +1,7 @@
-; The Xemu Manager installer. Build the app first, then:
-;   ISCC.exe /DAppVersion=0.2.0 /DSourceDir=<publish folder> /O<output folder> installer\XemuManager.iss
+; The XEraBox installer. Build the app first, then:
+;   ISCC.exe /DAppVersion=1.0.0 /DSourceDir=<publish folder> /O<output folder> installer\XemuManager.iss
 #ifndef AppVersion
-  #define AppVersion "0.2.0"
+  #define AppVersion "1.0.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\publish"
@@ -10,11 +10,11 @@
 [Setup]
 ; WindowsAppInstaller.cs reads this id
 AppId={{7B1D4E9A-3C52-4F6B-9A1E-2D8C5F4B6A10}
-AppName=Xemu Manager
+AppName=XEraBox
 AppVersion={#AppVersion}
-AppPublisher=Xemu Manager
+AppPublisher=XEraBox
 AppPublisherURL=https://xemu-manager.github.io
-DefaultDirName={autopf}\Xemu Manager
+DefaultDirName={autopf}\XEraBox
 ; The folder page is always shown: people install straight onto a USB drive
 DisableDirPage=no
 DisableProgramGroupPage=yes
@@ -24,7 +24,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile={#SourceDir}\appicon.ico
 UninstallDisplayIcon={app}\XemuManager.Desktop.exe
 LicenseFile={#SourceDir}\LICENSE.txt
-OutputBaseFilename=XemuManager-{#AppVersion}-beta-setup
+OutputBaseFilename=XemuManager-{#AppVersion}-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -39,11 +39,11 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Name: "desktopicon"; Description: "Create a desktop shortcut"
 
 [Icons]
-Name: "{autoprograms}\Xemu Manager"; Filename: "{app}\XemuManager.Desktop.exe"; Check: not IsPortableUpdate
-Name: "{autodesktop}\Xemu Manager"; Filename: "{app}\XemuManager.Desktop.exe"; Tasks: desktopicon; Check: not IsPortableUpdate
+Name: "{autoprograms}\XEraBox"; Filename: "{app}\XemuManager.Desktop.exe"; Check: not IsPortableUpdate
+Name: "{autodesktop}\XEraBox"; Filename: "{app}\XemuManager.Desktop.exe"; Tasks: desktopicon; Check: not IsPortableUpdate
 
 [Run]
-Filename: "{app}\XemuManager.Desktop.exe"; Description: "Run Xemu Manager"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\XemuManager.Desktop.exe"; Description: "Run XEraBox"; Flags: nowait postinstall skipifsilent
 ; After an update started from inside the app
 Filename: "{app}\XemuManager.Desktop.exe"; Flags: nowait; Check: IsRelaunch
 

@@ -1,0 +1,345 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Looks shared by every page. Colours come from Colors.axaml; every colour change is animated. -->
+
+    <Styles.Resources>
+
+        <!-- ===== Buttons: secondary by default, with .primary and .chip variants ===== -->
+        <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource XSurface}" />
+            <Setter Property="Foreground" Value="{DynamicResource XText}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource XLine}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="RenderTransform" Value="none" />
+            <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.16" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.16" />
+                    <BrushTransition Property="Foreground" Duration="0:0:0.16" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" />
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          FontSize="{TemplateBinding FontSize}"
+                                          FontWeight="{TemplateBinding FontWeight}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource XSelected}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource XLineStrong}" />
+            </Style>
+            <Style Selector="^:pressed">
+                <Setter Property="RenderTransform" Value="scale(0.97)" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.45" />
+            </Style>
+
+            <Style Selector="^.primary">
+                <Setter Property="Background" Value="{DynamicResource XAccent}" />
+                <Setter Property="Foreground" Value="{DynamicResource XOnAccent}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Padding" Value="16,0" />
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{DynamicResource XAccentHover}" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="Background" Value="{DynamicResource XAccentPressed}" />
+                </Style>
+            </Style>
+
+            <Style Selector="^.chip">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource XTextSoft}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="MinHeight" Value="32" />
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{DynamicResource XSelected}" />
+                </Style>
+                <Style Selector="^.warning">
+                    <Setter Property="Foreground" Value="{DynamicResource XWarning}" />
+                </Style>
+                <Style Selector="^.active">
+                    <Setter Property="Background" Value="{DynamicResource XAccentSoft}" />
+                    <Setter Property="Foreground" Value="{DynamicResource XAccentText}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource XAccentText}" />
+                </Style>
+            </Style>
+
+            <Style Selector="^.danger">
+                <Setter Property="Foreground" Value="{DynamicResource XDanger}" />
+            </Style>
+            <Style Selector="^.square">
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Width" Value="40" />
+            </Style>
+        </ControlTheme>
+
+        <!-- ===== On / off switch: the knob slides, the track fades to green ===== -->
+        <ControlTheme x:Key="XemuSwitch" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="Track" Width="46" Height="26" CornerRadius="13"
+                            Background="{DynamicResource XLineStrong}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.2" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <Border x:Name="Knob" Width="18" Height="18" CornerRadius="9"
+                                Background="White" HorizontalAlignment="Left" Margin="4,0,0,0"
+                                RenderTransform="none" RenderTransformOrigin="50%,50%">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+                                </Transitions>
+                            </Border.Transitions>
+                        </Border>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:checked /template/ Border#Track">
+                <Setter Property="Background" Value="{DynamicResource XAccent}" />
+            </Style>
+            <Style Selector="^:checked /template/ Border#Knob">
+                <Setter Property="RenderTransform" Value="translateX(20px)" />
+            </Style>
+            <Style Selector="^:pressed /template/ Border#Knob">
+                <Setter Property="RenderTransform" Value="scale(1.15)" />
+            </Style>
+            <Style Selector="^:checked:pressed /template/ Border#Knob">
+                <Setter Property="RenderTransform" Value="translateX(20px) scale(1.15)" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.45" />
+            </Style>
+        </ControlTheme>
+
+    </Styles.Resources>
+
+    <!-- ===== Text ===== -->
+    <Style Selector="TextBlock.body">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource XText}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource XTextMuted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.heading">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource XText}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.missing">
+        <Setter Property="Foreground" Value="{DynamicResource XWarning}" />
+    </Style>
+    <Style Selector="TextBlock.title">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource XText}" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource XTextMuted}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.body, TextBlock.muted, TextBlock.heading, TextBlock.title, TextBlock.hint">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Foreground" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <!-- ===== Boxes ===== -->
+    <Style Selector="Border.panel">
+        <Setter Property="Background" Value="{DynamicResource XSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource XLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="20,16" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.2" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.stat">
+        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="Border.badge">
+        <Setter Property="Background" Value="{DynamicResource XAccentSoft}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.25" />
+            </Transitions>
+        </Setter>
+        <Style Selector="^.warning">
+            <Setter Property="Background" Value="{DynamicResource XWarningSoft}" />
+        </Style>
+    </Style>
+    <Style Selector="Border.badge > TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource XAccentText}" />
+    </Style>
+    <Style Selector="Border.badge.warning > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource XWarning}" />
+    </Style>
+    <Style Selector="Border.choice">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+                <BrushTransition Property="Background" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource XSurfaceHover}" />
+        </Style>
+        <Style Selector="^.chosen">
+            <Setter Property="BorderBrush" Value="{DynamicResource XAccentText}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </Style>
+
+    <!-- ===== Game covers ===== -->
+    <Style Selector="Border.cover">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="BoxShadow" Value="{DynamicResource XCardShadow}" />
+        <Setter Property="RenderTransform" Value="none" />
+        <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.22" />
+                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.22" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+        <Style Selector="^:pointerover">
+            <Setter Property="RenderTransform" Value="scale(1.04)" />
+            <Setter Property="BoxShadow" Value="{DynamicResource XCardShadowHover}" />
+        </Style>
+        <!-- The frame is drawn outside the picture (a shadow ring), so the art is never covered by it -->
+        <Style Selector="^.selected">
+            <Setter Property="BoxShadow" Value="0 0 0 2 #107C10, 0 10 24 0 #80000000" />
+        </Style>
+    </Style>
+
+    <!-- ===== Inputs ===== -->
+    <Style Selector="TextBox.flat">
+        <Style.Resources>
+            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+            <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+            <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+        </Style.Resources>
+        <Setter Property="Foreground" Value="{DynamicResource XText}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="TextBox.field">
+        <Style.Resources>
+            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+        </Style.Resources>
+        <Setter Property="Foreground" Value="{DynamicResource XText}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource XLine}" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="ComboBox">
+        <Style.Resources>
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="Transparent" />
+        </Style.Resources>
+        <Setter Property="Background" Value="{DynamicResource XSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource XLine}" />
+        <Setter Property="Foreground" Value="{DynamicResource XText}" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Padding" Value="12,0" />
+    </Style>
+
+    <Style Selector="Slider">
+        <Style.Resources>
+            <SolidColorBrush x:Key="SliderTrackValueFill" Color="{DynamicResource XGlow}" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="{DynamicResource XGlow}" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="{DynamicResource XGlow}" />
+            <SolidColorBrush x:Key="SliderThumbBackground" Color="{DynamicResource XGlow}" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="{DynamicResource XGlow}" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="{DynamicResource XGlow}" />
+        </Style.Resources>
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="ProgressBar">
+        <Setter Property="Foreground" Value="{DynamicResource XAccent}" />
+        <Setter Property="Background" Value="{DynamicResource XLine}" />
+        <Setter Property="MinHeight" Value="6" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="CornerRadius" Value="3" />
+    </Style>
+
+    <Style Selector="ScrollViewer">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+</Styles>

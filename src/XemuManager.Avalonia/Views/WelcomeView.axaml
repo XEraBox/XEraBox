@@ -1,0 +1,114 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:XemuManager.Ui.Services"
+             xmlns:vm="clr-namespace:XemuManager.Ui.ViewModels"
+             x:Class="XemuManager.Ui.Views.WelcomeView"
+             x:DataType="vm:WelcomeViewModel">
+
+    <!-- Everything sits in the middle of the window, across and down. If it doesn't fit, it scrolls. -->
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
+        <Grid MinHeight="{Binding #Scroller.Bounds.Height}">
+            <StackPanel Width="640" Margin="32" Spacing="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                <StackPanel Spacing="4" HorizontalAlignment="Center" s:Motion.Reveal="0">
+                    <TextBlock Classes="title" Text="{s:Tr Welcome.Title}" HorizontalAlignment="Center" />
+                    <TextBlock Classes="muted" Text="{Binding StepText}" HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <!-- 1. language and theme -->
+                <Border Classes="panel" IsVisible="{Binding IsLanguageStep}" s:Motion.RevealOnShow="True">
+                    <StackPanel Spacing="16">
+                        <Grid ColumnDefinitions="*,260">
+                            <TextBlock Classes="body" Text="{s:Tr Settings.Language}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding LanguageNames}" SelectedIndex="{Binding LanguageIndex}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,260">
+                            <TextBlock Classes="body" Text="{s:Tr Settings.Theme}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding ThemeNames}" SelectedIndex="{Binding ThemeIndex}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. portable or normal; the chosen box has a green line -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsStorageStep}" s:Motion.RevealOnShow="True">
+                    <TextBlock Classes="heading" Text="{s:Tr Welcome.Storage}" />
+
+                    <Border Classes="panel choice" Classes.chosen="{Binding Portable}" IsEnabled="{Binding CanBePortable}"
+                            Tapped="OnPortableTapped">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="heading" Text="{s:Tr Welcome.Portable}" />
+                            <TextBlock Classes="muted" Text="{s:Tr Welcome.PortableHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="panel choice" Classes.chosen="{Binding Normal}" Tapped="OnNormalTapped">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="heading" Text="{s:Tr Welcome.Normal}" />
+                            <TextBlock Classes="muted" Text="{s:Tr Welcome.NormalHint}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 3. emulator folder -->
+                <Border Classes="panel" IsVisible="{Binding IsEmulatorStep}" s:Motion.RevealOnShow="True">
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="heading" Text="{s:Tr Emulator.InstallLocation}" />
+                        <TextBlock Classes="muted" Text="{s:Tr Welcome.EmulatorHint}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="body" Text="{Binding XemuPath}" TextWrapping="WrapWithOverflow" />
+                            <Button Grid.Column="1" Content="{s:Tr Emulator.ChangeFolder}" Margin="12,0,0,0"
+                                    Command="{Binding ChangeXemuFolderCommand}" />
+                        </Grid>
+                        <TextBlock FontSize="13" Foreground="{DynamicResource XWarning}" Text="{s:Tr Emulator.Outside}"
+                                   TextWrapping="Wrap" IsVisible="{Binding ShowUsbWarning}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. system files and games -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsFilesStep}" s:Motion.RevealOnShow="True">
+                    <TextBlock Classes="muted" Text="{s:Tr Welcome.FilesHint}" />
+
+                    <ItemsControl ItemsSource="{Binding SystemFiles.Items}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="12" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SystemFileItem">
+                                <Border Classes="panel">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Classes="heading" Text="{Binding Title}" />
+                                            <TextBlock Classes="muted" Text="{Binding PathText}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="{s:Tr Setup.ChooseFile}" Margin="12,0,0,0"
+                                                CommandParameter="{Binding}"
+                                                Command="{Binding $parent[UserControl].((vm:WelcomeViewModel)DataContext).SystemFiles.ChooseCommand}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Border Classes="panel">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="heading" Text="{s:Tr Settings.Folders}" />
+                                <TextBlock Classes="muted" Text="{Binding GameFolders}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="{s:Tr Settings.AddFolder}" Margin="12,0,0,0"
+                                    Command="{Binding AddGameFolderCommand}" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <Grid ColumnDefinitions="Auto,*,Auto" s:Motion.Reveal="1">
+                    <Button Content="{s:Tr Welcome.Back}" IsVisible="{Binding CanGoBack}" Command="{Binding BackCommand}" />
+                    <Button Grid.Column="2" Classes="primary" Content="{Binding NextText}" Command="{Binding NextCommand}" />
+                </Grid>
+
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

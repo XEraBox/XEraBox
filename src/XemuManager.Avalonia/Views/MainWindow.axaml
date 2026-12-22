@@ -1,0 +1,58 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="clr-namespace:XemuManager.Ui.Services"
+        xmlns:v="clr-namespace:XemuManager.Ui.Views"
+        xmlns:p="clr-namespace:XemuManager.Ui.Platform"
+        xmlns:vm="clr-namespace:XemuManager.Ui.ViewModels"
+        x:Class="XemuManager.Ui.Views.MainWindow"
+        x:DataType="vm:ShellViewModel"
+        XYFocus.NavigationModes="Enabled"
+        Title="XEraBox"
+        Icon="/Assets/appicon.png"
+        Width="1280" Height="780"
+        MinWidth="1100" MinHeight="650"
+        FlowDirection="{Binding Direction}"
+        Background="{DynamicResource XBackground}"
+        Foreground="{DynamicResource XText}">
+
+    <Window.Styles>
+        <Style Selector="Window">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.25" />
+                </Transitions>
+            </Setter>
+        </Style>
+    </Window.Styles>
+
+    <Panel>
+        <!-- The first-run screens, or the app. Changing between them fades. -->
+        <TransitioningContentControl Content="{Binding Current}">
+            <TransitioningContentControl.PageTransition>
+                <s:PageMotion />
+            </TransitioningContentControl.PageTransition>
+            <TransitioningContentControl.DataTemplates>
+                <DataTemplate DataType="vm:WelcomeViewModel"><v:WelcomeView /></DataTemplate>
+                <DataTemplate DataType="vm:MainViewModel"><v:MainView /></DataTemplate>
+            </TransitioningContentControl.DataTemplates>
+        </TransitioningContentControl>
+
+        <!-- The full-screen, pad-friendly library -->
+        <v:BigPictureView x:Name="BigPicture" DataContext="{Binding BigPicture}" IsVisible="{Binding $parent[Window].((vm:ShellViewModel)DataContext).IsBigPicture}"
+                          s:Motion.RevealOnShow="True" />
+
+        <!-- The game, when it is shown inside this window -->
+        <Grid x:Name="GameLayer" RowDefinitions="Auto,*" Background="Black"
+              DataContext="{Binding GameHost}" IsVisible="{Binding IsActive}">
+            <Border Background="{DynamicResource XSidebar}" Padding="16,8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="{s:Tr Play.Stop}" Click="OnStopGame" />
+                </Grid>
+            </Border>
+            <p:ProcessWindowHost Grid.Row="1" x:Name="GameHostControl" />
+        </Grid>
+
+        <v:DialogHost x:Name="Dialog" />
+    </Panel>
+</Window>

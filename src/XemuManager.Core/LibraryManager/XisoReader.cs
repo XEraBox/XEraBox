@@ -43,7 +43,12 @@ public class XisoReader : IGameMetadataReader
         // 3. Root table: find the default.xbe card
         var rootTable = ReadBytes(stream, partitionOffset + (long)rootSector * SectorSize, (int)rootSize);
         if (FindEntry(rootTable, "default.xbe") is not { } xbe)
-            return null;
+        {
+            // No XBE: an Xbox 360 disc has default.xex instead
+            return FindEntry(rootTable, "default.xex") is { } xex
+                ? ReadXexInfo(stream, partitionOffset + (long)xex.Sector * SectorSize, xex.Size, isoPath)
+                : null;
+        }
         var (xbeSector, xbeSize) = xbe;
 
         // 4. default.xbe: read the certificate
@@ -129,6 +134,51 @@ public class XisoReader : IGameMetadataReader
         var version = BinaryPrimitives.ReadUInt32LittleEndian(cert.AsSpan(0xAC));
 
         return new XboxMetaData(isoPath, type, titleId.ToString("X8"), title, region, version, discNumber);
+    }
+
+    /// <summary>
+    /// Xbox 360 disc: default.xex starts with "XEX2". The title id is in the "execution info" header.
+    /// The name is not readable here (it is packed inside the game), so the file name stands in for it.
+    /// </summary>
+    private static XboxMetaData? ReadXexInfo(Stream stream, long xexOffset, uint xexSize, string isoPath)
+    {
+        var start = ReadBytes(stream, xexOffset, 0x18);
+        if (!start.AsSpan(0, 4).SequenceEqual("XEX2"u8))
+            return null;
+
+        // All the headers sit before the program itself, which starts at the "PE offset"
+        var headerSize = BinaryPrimitives.ReadUInt32BigEndian(start.AsSpan(8));
+        if (headerSize < 0x18 || headerSize > xexSize || headerSize > 0x100000)
+            return null;
+        var header = ReadBytes(stream, xexOffset, (int)headerSize);
+
+        var securityOffset = BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan(0x10));
+        var count = (int)BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan(0x14));
+        for (var i = 0; i < count && 0x18 + i * 8 + 8 <= header.Length; i++)
+        {
+            var key = BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan(0x18 + i * 8));
+            var value = BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan(0x18 + i * 8 + 4));
+            if (key != 0x00040006 || value + 0x18 > header.Length)
+                continue;   // not the execution info
+
+            var info = header.AsSpan((int)value);
+            var version = BinaryPrimitives.ReadUInt32BigEndian(info[4..]);
+            var titleId = BinaryPrimitives.ReadUInt32BigEndian(info[12..]);
+            var discNumber = info[18];
+
+            var region = GameRegion.None;
+            if (securityOffset + 0x17C <= header.Length)
+            {
+                var flags = BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan((int)securityOffset + 0x178));
+                if ((flags & 0xFF) != 0) region |= GameRegion.NorthAmerica;
+                if ((flags & 0xFF00) != 0) region |= GameRegion.Japan;
+                if ((flags & 0xFFFF0000) != 0) region |= GameRegion.RestOfWorld;
+            }
+
+            return new XboxMetaData(isoPath, ImageType.Xbox360, titleId.ToString("X8"),
+                Path.GetFileNameWithoutExtension(isoPath), region, version, Math.Max(discNumber, (byte)1));
+        }
+        return null;
     }
 
     private static byte[] ReadBytes(Stream stream, long offset, int count)

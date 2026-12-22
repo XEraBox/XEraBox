@@ -1,4 +1,4 @@
-# Translating Xemu Manager
+# Translating XEraBox
 
 Every language is one file in
 [`src/XemuManager.Core/Localization/Languages`](../src/XemuManager.Core/Localization/Languages).
