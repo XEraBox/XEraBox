@@ -252,22 +252,24 @@
         <Setter Property="ClipToBounds" Value="True" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="BoxShadow" Value="{DynamicResource XCardShadow}" />
-        <Setter Property="RenderTransform" Value="translateY(0px)" />
+        <Setter Property="Margin" Value="0" />
         <Setter Property="Transitions">
             <Transitions>
                 <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.22" />
-                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                <ThicknessTransition Property="Margin" Duration="0:0:0.2" Easing="CubicEaseOut" />
             </Transitions>
         </Setter>
-        <!-- It rises (a move, not a scale: scaling a clipped picture loses its rounded corners) -->
-        <Style Selector="^:pointerover">
-            <Setter Property="RenderTransform" Value="translateY(-6px)" />
-            <Setter Property="BoxShadow" Value="{DynamicResource XCardShadowHover}" />
-        </Style>
         <!-- The frame is drawn outside the picture (a shadow ring), so the art is never covered by it -->
         <Style Selector="^.selected">
             <Setter Property="BoxShadow" Value="0 0 0 2 #107C10, 0 10 24 0 #80000000" />
         </Style>
+    </Style>
+
+    <!-- Hover: the cover really gets bigger (a negative margin grows it from its centre into the gap), so the
+         rounded corners stay sharp, which a Scale would not keep. The neighbours do not move. -->
+    <Style Selector="Panel.coverslot:pointerover > Border.cover">
+        <Setter Property="Margin" Value="-7,-9.5" />
+        <Setter Property="BoxShadow" Value="{DynamicResource XCardShadowHover}" />
     </Style>
 
     <!-- ===== Inputs ===== -->

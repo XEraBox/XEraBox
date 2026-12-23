@@ -83,7 +83,7 @@
             <!-- 3. games: one card is written, it repeats for every game -->
             <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
                 <Panel>
-                    <ItemsControl ItemsSource="{Binding Games}" Margin="0,8,0,8">
+                    <ItemsControl ItemsSource="{Binding Games}" Margin="10,16,10,8" ClipToBounds="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <v:CardGridPanel CardWidth="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).CardW}" />
@@ -96,8 +96,10 @@
                                             s:Motion.Reveal="{Binding Index}"
                                             Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped">
 
-                                    <Border Classes="cover" Classes.selected="{Binding IsSelected}"
-                                            Width="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).CardW}" Height="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).CardH}" Opacity="{Binding CoverOpacity}">
+                                    <!-- a fixed slot; the cover inside grows into the space around it on hover -->
+                                    <Panel Classes="coverslot" Background="Transparent"
+                                           Width="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).CardW}" Height="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).CardH}">
+                                    <Border Classes="cover" Classes.selected="{Binding IsSelected}" Opacity="{Binding CoverOpacity}">
                                         <Grid>
                                             <!-- no box art: a coloured card with the console's pad -->
                                             <Border Background="{Binding Cover}" IsVisible="{Binding NoCover}">
@@ -118,6 +120,7 @@
                                             </Border>
                                         </Grid>
                                     </Border>
+                                    </Panel>
 
                                     <StackPanel Spacing="2">
                                         <TextBlock Classes="body" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
